@@ -53,3 +53,38 @@ describe('PopupMain — état site propre (OkBox)', () => {
     expect(screen.getByText(/trackers actifs/i)).toBeInTheDocument()
   })
 })
+
+describe('PopupMain : score RGPD', () => {
+  afterEach(() => { vi.unstubAllGlobals() })
+
+  function renderWithAnalyzer(fetchMock: ReturnType<typeof vi.fn>): void {
+    vi.stubGlobal('chrome', { storage: { local: { get: vi.fn().mockResolvedValue({}) } } })
+    vi.stubGlobal('fetch', fetchMock)
+    useSessionStore.setState({ currentDomain: 'example.com', trackers: [TRACKER], piis: [PII] })
+    render(<PopupMain onNavigate={mockNavigate} />)
+  }
+
+  it("affiche le score renvoyé par l'analyseur", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ grade: 'D', score: 42, breakdown: { trackers: 95, pii: 80, cookies: 100, destinations: 100 } }),
+    })
+    renderWithAnalyzer(fetchMock)
+
+    expect(await screen.findByText('Score RGPD : D')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledWith('http://localhost:8000/score', expect.objectContaining({
+      body: JSON.stringify({ tracker_count: 1, pii_count: 1, cookie_count: 0, non_eu_destination_ratio: 0 }),
+    }))
+  })
+
+  it.each([
+    ['est injoignable', vi.fn().mockRejectedValue(new TypeError('Failed to fetch'))],
+    ['répond en erreur', vi.fn().mockResolvedValue({ ok: false, status: 500 })],
+  ])("affiche « non calculé », jamais A, quand l'analyseur %s", async (_cas, fetchMock) => {
+    renderWithAnalyzer(fetchMock)
+
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled())
+    expect(screen.getByText('Score RGPD : non calculé')).toBeInTheDocument()
+    expect(screen.queryByText('Score RGPD : A')).not.toBeInTheDocument()
+  })
+})

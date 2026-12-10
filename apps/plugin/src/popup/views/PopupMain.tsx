@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import type { View } from '../App.js'
+import { fetchScore } from '../api/score-client.js'
 import { PopupShell } from '../components/layout/PopupShell.js'
 import { PopupHeader } from '../components/layout/PopupHeader.js'
 import { ScoreBlock } from '../components/blocks/ScoreBlock.js'
@@ -12,22 +14,30 @@ interface PopupMainProps {
 }
 
 export default function PopupMain({ onNavigate }: PopupMainProps): JSX.Element {
-  const { trackers, piis, score, currentDomain } = useSessionStore()
+  const { trackers, piis, score, currentDomain, setScore } = useSessionStore()
   const uniquePiis = selectUniquePiis(piis)
 
   const hasAlerts = piis.length > 0
-  const grade = score?.grade ?? 'A'
-  const scoreValue = score?.score ?? 100
+  const trackerCount = trackers.length
+  const piiCount = uniquePiis.length
+
+  useEffect(() => {
+    if (currentDomain === null) return undefined
+    let cancelled = false
+    void fetchScore({ trackerCount, piiCount }).then((result) => {
+      if (!cancelled) setScore(result)
+    })
+    return () => { cancelled = true }
+  }, [currentDomain, trackerCount, piiCount, setScore])
 
   return (
     <PopupShell>
       <PopupHeader url={currentDomain ?? '—'} />
       <div className="p-3.5 flex-1">
         <ScoreBlock
-          grade={grade}
-          score={scoreValue}
-          trackerCount={trackers.length}
-          piiCount={uniquePiis.length}
+          result={score}
+          trackerCount={trackerCount}
+          piiCount={piiCount}
         />
         {hasAlerts && <PiiBox detections={piis} />}
         {piis.length === 0 && <OkBox />}

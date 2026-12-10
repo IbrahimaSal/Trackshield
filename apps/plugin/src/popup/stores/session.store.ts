@@ -19,7 +19,7 @@ interface SessionState {
   setDomain: (domain: string) => void
   addTracker: (tracker: TrackerMatch) => void
   addPii: (pii: PiiDetection) => void
-  setScore: (score: RgpdScore) => void
+  setScore: (score: RgpdScore | null) => void
   reset: () => void
   _syncFromStorage: (data: { trackers: TrackerMatch[]; piis: PiiDetection[]; domain: string | null }) => void
 }
