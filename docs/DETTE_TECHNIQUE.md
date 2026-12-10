@@ -1,0 +1,21 @@
+# Dette technique : Trackshield
+
+> Raccourcis dans le code, les tests et l'outillage : cela fonctionne, mais coûtera plus tard.
+> Ce qui ne marche pas est un bug (`tickets/BUG-XXX.md`). Les écarts de structure vont dans la
+> [dette architecturale](./architecture/ARCHITECTURE_DEBT_REGISTER.md).
+
+| ID | Titre | Constat / preuve | Impact | Remédiation | Priorité | Statut |
+|---|---|---|---|---|---|---|
+| DT-001 | Aucun lint | ESLint n'est ni installé ni configuré, alors que `ci.yml` lance `pnpm turbo lint` | Erreurs courantes jamais détectées | Installer et configurer ESLint, ou retirer l'étape | Moyenne | Ouvert |
+| DT-002 | Mise à jour des listes de trackers inachevée | `ListsUpdater` jamais appelé, route `/api/tracker-lists/latest` inexistante, permission `alarms` absente | Code mort qui laisse croire que les listes se mettent à jour | Terminer ou retirer | Faible | Ouvert |
+| DT-003 | Deux fichiers `V1__init_schema.sql` différents | `flyway/sql/` et `apps/api/flyway/sql/` | Risque de modifier le mauvais | Supprimer `apps/api/flyway/` après vérification | Faible | Ouvert |
+| DT-004 | Dépendance inutilisée | `eventemitter2` dans `apps/api/package.json`, jamais importée | Dépendance à maintenir pour rien | La retirer | Faible | Ouvert |
+
+## À investiguer
+
+| Sujet | Pourquoi c'est plausible | Comment vérifier |
+|---|---|---|
+| D'autres fonctions non branchées | L'audit repose sur le code et les tests, pas sur un essai dans Chrome | Charger `apps/plugin/dist` et naviguer sur un site d'actualité |
+| Détections perdues quand le service worker s'arrête | L'état par onglet est gardé en mémoire (`badge-manager.ts`) et Chrome arrête les service workers inactifs | Laisser un onglet inactif quelques minutes, puis ouvrir le popup |
+
+Une entrée est résolue quand le constat n'est plus vrai, vérifié dans le code.

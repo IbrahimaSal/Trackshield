@@ -14,6 +14,7 @@
 
 Ordre de traitement : **FREE-001**, puis **TS-022 → TS-026 → TS-025 → BUG-002**, puis **FREE-003**.
 Hors v0 : déploiement cloud, TS-021 (fingerprinting), TS-024 (CNAME-cloaking).
+Bugs bloquants ajoutés le 2026-12-11 : **BUG-003, BUG-004, BUG-005, BUG-006**.
 
 ## Tickets produit
 
@@ -52,3 +53,9 @@ Hors v0 : déploiement cloud, TS-021 (fingerprinting), TS-024 (CNAME-cloaking).
 |---|---|---|---|---|---|
 | [BUG-001](BUG-001.md) | shared-types — PiiDetection manque certainty/source/label/description | CHECK 2 — typecheck plugin | P1 | Corrigé | 2026-04-03 |
 | [BUG-002](BUG-002.md) | API — Auth controller manquant (pas de POST /auth/login) | C1 — Route /auth/login absente | P1 | À corriger | 2026-04-03 |
+| [BUG-003](BUG-003.md) | Le popup affiche toujours la note A et le score 100 | Audit | P0 | Corrigé | 2026-12-10 |
+| [BUG-004](BUG-004.md) | Les cookies tiers ne sont jamais détectés | Audit | P1 | À corriger | 2026-12-10 |
+| [BUG-005](BUG-005.md) | Aucune notification ne s'affiche | Audit | P1 | À corriger | 2026-12-10 |
+| [BUG-006](BUG-006.md) | La CI échoue sur GitHub | Audit | P1 | À corriger | 2026-12-10 |
+| [BUG-007](BUG-007.md) | Cookies et destinations ignorés dans le score | Audit | P2 | À corriger | 2026-12-10 |
+| [BUG-008](BUG-008.md) | La synchronisation n'envoie pas de jeton | Audit | P2 | À corriger | 2026-12-10 |
