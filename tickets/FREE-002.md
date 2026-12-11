@@ -8,6 +8,8 @@ statut: À faire
 auteur: Plan d'action freelance (dc/PLAN_ACTION_PROJETS.md)
 ---
 
+> Le périmètre complet de la v0.1 est dans [INDEX.md](INDEX.md) : il ajoute BUG-004, BUG-006 et BUG-010.
+
 ## Objectif
 
 Figer une v0 démontrable : une extension installable en mode développeur qui, sur un site réel,

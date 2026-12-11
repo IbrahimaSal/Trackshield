@@ -215,7 +215,9 @@ Chaque site visité reçoit un score RGPD calculé automatiquement, exprimé en 
 | D | ≥ 35 | Collectes significatives | Rouge `#FF3B5C` |
 | F | < 35 | Collectes massives ou non conformes | Rouge foncé |
 
-**Plafond :** dès qu'une donnée personnelle est transmise, le score est limité à 74, donc la note à C au mieux.
+**Données qui comptent :** adresse e-mail, numéro de téléphone, localisation et identifiant publicitaire, quand ils partent vers une autre entreprise que le site visité. Les autres informations détectées (paramètres `utm`, réglages de l'appareil, données de navigation) ne font pas baisser la note.
+
+**Plafond :** dès que l'une de ces données est transmise, le score est limité à 74, donc la note à C au mieux.
 
 ---
 
@@ -385,6 +387,16 @@ Popup
 - Un consentement explicite avec description claire est requis avant activation
 - Je peux supprimer toutes mes données cloud depuis les paramètres
 - Les valeurs PII ne sont jamais envoyées en clair vers le cloud
+
+---
+
+### US-06 : une note à laquelle je peux me fier
+> En tant que Marie, je veux que la note baisse quand un site transmet de quoi me reconnaître ou me contacter, et pas pour des détails anodins, afin de pouvoir m'y fier.
+
+**Critères d'acceptation**
+1. Un site qui transmet mon e-mail, mon téléphone, ma localisation ou un identifiant publicitaire obtient au mieux C
+2. Les paramètres `utm` et les réglages de l'appareil ne font pas baisser la note : `boutique.fr/soldes?utm_source=newsletter`, sans tracker, obtient A
+3. Seules comptent les données qui partent vers une autre entreprise que le site visité
 
 ---
 
