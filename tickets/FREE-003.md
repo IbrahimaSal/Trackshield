@@ -74,3 +74,6 @@ README, licence MIT et captures à jour ; le dépôt est déjà public. Les capt
 boutique fictive avec des données inventées.
 
 Reste à **pousser sur `main`**, pour que le README et la licence soient visibles sur GitHub.
+
+Décision du 2026-12-11 : le README présente le projet sans décrire son état à un instant donné. Cela annule les points 7
+(état réel) et 8 (chiffres) du contenu attendu, ainsi que « ce qui n'est pas terminé » dans les critères d'acceptation.

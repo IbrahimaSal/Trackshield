@@ -22,7 +22,7 @@ un numéro qui la suit. Les valeurs sont toujours masquées : en clair, elles ne
 │  popup React    : flux, note, rapport                    │
 └──────────┬───────────────────────────────┬───────────────┘
            │ note et rapport               │ synchronisation sur consentement
-           ▼                               ▼ (pas encore opérationnelle)
+           ▼                               ▼
 ┌──────────────────────┐        ┌──────────────────────┐      ┌────────────┐
 │  Analyseur FastAPI   │        │  API NestJS          │─────►│ PostgreSQL │
 │  seul à noter        │        │  comptes, événements │      └────────────┘
@@ -36,7 +36,7 @@ un numéro qui la suit. Les valeurs sont toujours masquées : en clair, elles ne
 | Extension | Manifest V3, TypeScript, React, Zustand, Tailwind, Vite |
 | API | NestJS, Prisma, JWT |
 | Analyseur | FastAPI, Pydantic, Python 3.12 |
-| Données | PostgreSQL 15, migrations Flyway (Redis est prévu, pas encore utilisé) |
+| Données | PostgreSQL 15, migrations Flyway |
 | Outillage | Monorepo pnpm et Turborepo, Vitest, pytest, Playwright |
 
 ## Trois décisions d'ingénierie
@@ -53,7 +53,7 @@ Contrepartie : pas de note quand l'analyseur est injoignable, et l'extension le 
 **L'extension appelle directement l'analyseur**
 ([ADR-010](docs/architecture/adr/ADR-010-popup-appelle-directement-fastapi.md)).
 La note fonctionne ainsi sans compte. Écarté : passer par l'API NestJS, qui aurait imposé une authentification et une
-liaison entre les deux services. Contrepartie : l'analyseur devra être protégé avant tout déploiement.
+liaison entre les deux services. Contrepartie : une fois en ligne, l'analyseur doit être protégé.
 
 ## Lancer en local
 
@@ -86,6 +86,8 @@ pnpm turbo build --filter=@trackshield/api
 
 ## Tests
 
+TypeScript en mode strict et `mypy --strict`, vérifiés en CI.
+
 ```bash
 pnpm db:generate
 pnpm turbo typecheck test
@@ -96,45 +98,6 @@ pnpm exec playwright install chromium
 pnpm test:e2e        # l'extension réelle dans Chromium
 pnpm test:e2e:api    # l'API réelle, base démarrée et migrée
 ```
-
-## État du projet
-
-Version 0.1, fonctionnelle en local.
-
-**Ce qui marche**
-
-- Trackers détectés, les plus courants nommés en clair avec leur catégorie et leur rôle.
-- E-mail, téléphone, localisation et identifiants publicitaires détectés et masqués.
-- Chaque donnée est nommée en français, rangée selon qui la reçoit, et détaillée au clic.
-- Note RGPD et nombre de données identiques dans le popup et dans le rapport téléchargeable.
-- Notification quand l'e-mail, le téléphone ou la position part vers une autre entreprise que le site visité.
-- API : inscription et connexion.
-
-**Limites connues**
-
-- Les données envoyées par un formulaire ne sont pas détectées ([BUG-037](tickets/BUG-037.md)).
-- Les données envoyées au site visité lui-même font baisser sa note ([BUG-020](tickets/BUG-020.md)).
-- Le site visité est parfois compté comme tracker ([BUG-023](tickets/BUG-023.md)).
-- Certaines chaînes aléatoires sont prises pour des adresses e-mail ([BUG-027](tickets/BUG-027.md)).
-- Les paramètres `utm` sont comptés parmi les données exposées, sans peser sur la note
-  ([BUG-024](tickets/BUG-024.md)).
-- La position s'affiche « lat=•••• » ([BUG-036](tickets/BUG-036.md)).
-- Les écrans Alertes ([TS-028](tickets/TS-028.md)), Trackers live et Paramètres ([BUG-014](tickets/BUG-014.md)) ne sont
-  pas encore accessibles.
-- Les cookies et le pays des serveurs ne pèsent pas encore dans la note ([BUG-007](tickets/BUG-007.md)).
-- La synchronisation vers l'API ne fonctionne pas encore ([BUG-008](tickets/BUG-008.md)).
-
-**Pas encore fait**
-
-- Déploiement cloud : cadré dans [DEPLOIEMENT.md](DEPLOIEMENT.md), non réalisé.
-- Détection du fingerprinting ([TS-021](tickets/TS-021.md)) et des trackers cachés derrière un CNAME
-  ([TS-024](tickets/TS-024.md)) : en cadrage.
-
-## En chiffres
-
-- 73 tickets suivis dans [`tickets/`](tickets/INDEX.md).
-- 44 fichiers de tests, dont 10 de bout en bout.
-- TypeScript en mode strict et `mypy --strict`, vérifiés en CI.
 
 ## Licence
 
