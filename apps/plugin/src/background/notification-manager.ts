@@ -40,6 +40,8 @@ export class NotificationManager {
     this.notified ??= chrome.storage.session
       .get(NOTIFIED_KEY)
       .then((stored) => new Set(stored[NOTIFIED_KEY] as string[] | undefined))
+      // Sans cela, une seule erreur de lecture resterait en cache et couperait toutes les notifications
+      .catch(() => new Set<string>())
     return this.notified
   }
 

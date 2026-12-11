@@ -122,4 +122,15 @@ describe('Notifications', () => {
 
     expect(create).toHaveBeenCalledTimes(1)
   })
+
+  it('continue de notifier après une erreur de lecture du stockage', async () => {
+    vi.mocked(chrome.storage.session.get).mockRejectedValueOnce(new Error('stockage indisponible'))
+
+    sendEmailTo('tracker.example')
+    await settle()
+    sendEmailTo('autre.example')
+    await settle()
+
+    expect(create).toHaveBeenCalledTimes(2)
+  })
 })
