@@ -24,6 +24,8 @@ export default function PopupMain({ onNavigate }: PopupMainProps): JSX.Element {
   useEffect(() => {
     if (currentDomain === null) return undefined
     let cancelled = false
+    // L'ancienne note ne vaut plus pour ces détections
+    setScore(null)
     void fetchScore({ trackerCount, piiCount }).then((result) => {
       if (!cancelled) setScore(result)
     })

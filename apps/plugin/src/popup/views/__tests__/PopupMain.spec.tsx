@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { useSessionStore } from '../../stores/session.store.js'
 import PopupMain from '../PopupMain.js'
 import type { TrackerMatch, PiiDetection } from '@trackshield/shared-types'
@@ -75,6 +75,38 @@ describe('PopupMain : score RGPD', () => {
     expect(fetchMock).toHaveBeenCalledWith('http://localhost:8000/score', expect.objectContaining({
       body: JSON.stringify({ tracker_count: 1, pii_count: 1, cookie_count: 0, non_eu_destination_ratio: 0 }),
     }))
+  })
+
+  const GRADE_D = {
+    ok: true,
+    json: async () => ({ grade: 'D', score: 42, breakdown: { trackers: 95, pii: 80, cookies: 100, destinations: 100 } }),
+  }
+
+  it("efface l'ancienne note tant que la nouvelle n'est pas arrivée", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(GRADE_D).mockReturnValue(new Promise(() => {}))
+    renderWithAnalyzer(fetchMock)
+    expect(await screen.findByText('Score RGPD : D')).toBeInTheDocument()
+
+    act(() => useSessionStore.setState({ trackers: [TRACKER, { ...TRACKER, domain: 'autre.example' }] }))
+
+    expect(screen.getByText('Score RGPD : non calculé')).toBeInTheDocument()
+  })
+
+  it("abandonne la demande après 5 secondes sans réponse de l'analyseur", async () => {
+    vi.useFakeTimers()
+    let signal: AbortSignal | undefined
+    const fetchMock = vi.fn().mockImplementation((_url: string, init: RequestInit) => {
+      signal = init.signal ?? undefined
+      return new Promise(() => {})
+    })
+    renderWithAnalyzer(fetchMock)
+
+    await vi.advanceTimersByTimeAsync(4999)
+    expect(signal?.aborted).toBe(false)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(signal?.aborted).toBe(true)
+    expect(screen.getByText('Score RGPD : non calculé')).toBeInTheDocument()
+    vi.useRealTimers()
   })
 
   it.each([
