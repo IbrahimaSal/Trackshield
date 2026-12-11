@@ -132,3 +132,31 @@ describe('StorageTracker : ce qui ne désigne personne', () => {
     expect(matches.map((m) => m.key)).toEqual(['ls:OB-USER-TOKEN'])
   })
 })
+
+describe('StorageTracker — une date ne désigne personne', () => {
+  function detects(key: string, value: string): boolean {
+    const tracker = new StorageTracker()
+    tracker.addValues({ [key]: value })
+    return tracker.findInRequest(`https://tracker.example/c?v=${value}`).length > 0
+  }
+
+  // Les deux premiers noms sont ceux relevés sur lemonde.fr
+  it.each([
+    ['en millisecondes', 'ls:OB-USER-TOKEN-CREATION', '1765450000000'],
+    ['en secondes', 'ck:lmd_pa', '1765450000'],
+    ['un jour écrit en clair', 'ls:derniere_visite', '2026-12-11'],
+    ['un instant écrit en clair', 'ls:derniere_visite', '2026-12-11T14:30:00.000Z'],
+  ])('ignore une date %s', (_, key, value) => {
+    expect(detects(key, value)).toBe(false)
+  })
+
+  it.each([
+    ['trop grand pour être une date en secondes', '3456789012'],
+    ['trop petit pour être une date en secondes', '1034567890'],
+    ['trop grand pour être une date en millisecondes', '9876543210123'],
+    ['d’une autre longueur', '176545000012'],
+    ['précédé d’un préfixe', 'fb.1.1765450000.123456789'],
+  ])('détecte encore un identifiant en chiffres %s', (_, value) => {
+    expect(detects('ls:visiteur', value)).toBe(true)
+  })
+})
