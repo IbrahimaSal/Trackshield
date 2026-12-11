@@ -1,20 +1,44 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { useSessionStore } from '../../stores/session.store.js'
 import ReportView from '../ReportView.js'
+// Le test de l'analyseur (test_report_contract.py) lit le même fichier : ne pas redéfinir ces formes ici
+import contract from '../../../../../../packages/shared-types/contracts/report.json'
 
 const ANALYZER_URL = 'http://test-analyzer'
 
-const mockReport = {
-  url: 'https://example.com',
-  grade: 'B',
-  score: 72.5,
-  trackers: [{ name: 'Google Analytics', category: 'analytics', url: 'analytics.google.com' }],
-  piis: [{ type: 'EMAIL', maskedValue: 'j••••@gmail.com', destination: 'pixel.facebook.com', timestamp: 1000 }],
-  summary: "Le site transfère des données publicitaires.",
-  recommendations: ["Bloquer les pixels tiers.", "Utiliser un consent manager."],
-}
+const mockReport = contract.response
 
 const mockNavigate = vi.fn()
+
+/** État d'un onglet où un tracker a reçu un e-mail, tel que le service worker l'enregistre. */
+function visitPageWithTracker(): void {
+  useSessionStore.setState({
+    trackers: [
+      { domain: 'www.google-analytics.com', category: 'analytics', company: 'google-analytics', requestCount: 3 },
+    ],
+    piis: [
+      { type: 'EMAIL', maskedValue: 'je••••@example.com', destination: 'www.google-analytics.com', timestamp: 1000 },
+    ],
+  })
+}
+
+async function generateReport(): Promise<void> {
+  vi.mocked(fetch).mockResolvedValue({
+    ok: true,
+    json: async () => mockReport,
+  } as Response)
+  render(<ReportView onNavigate={mockNavigate} />)
+  fireEvent.click(screen.getByRole('button', { name: /générer/i }))
+  await screen.findByRole('button', { name: /télécharger/i })
+}
+
+function readBlob(blob: Blob): Promise<string> {
+  return new Promise((done) => {
+    const reader = new FileReader()
+    reader.onload = () => done(reader.result as string)
+    reader.readAsText(blob)
+  })
+}
 
 beforeEach(() => {
   mockNavigate.mockReset()
@@ -112,6 +136,32 @@ describe('ReportView', () => {
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /télécharger/i })).toBeInTheDocument()
     })
+  })
+
+  it("envoie la demande prévue par le contrat de l'analyseur, avec un tracker", async () => {
+    visitPageWithTracker()
+    await generateReport()
+
+    const [, init] = vi.mocked(fetch).mock.calls[0]!
+    expect(JSON.parse(init?.body as string)).toEqual(contract.request)
+  })
+
+  it("affiche le nom des trackers et les valeurs masquées de la réponse", async () => {
+    await generateReport()
+
+    expect(screen.getByText('google-analytics')).toBeInTheDocument()
+    expect(screen.getByText('je••••@example.com')).toBeInTheDocument()
+  })
+
+  it("reprend les trackers et les valeurs masquées dans le HTML téléchargé", async () => {
+    await generateReport()
+    fireEvent.click(screen.getByRole('button', { name: /télécharger/i }))
+
+    const html = await readBlob(vi.mocked(URL.createObjectURL).mock.calls[0]![0] as Blob)
+    expect(html).toContain('google-analytics')
+    expect(html).toContain('www.google-analytics.com')
+    expect(html).toContain('je••••@example.com')
+    expect(html).not.toContain('undefined')
   })
 
   it("le bouton retour appelle onNavigate avec 'main'", () => {

@@ -10,13 +10,13 @@ avec leur explication et un score RGPD (voir [FREE-002](FREE-002.md)). Hors vers
 
 | ID | Titre | Checklist | Priorité | Statut |
 |---|---|---|---|---|
-| [BUG-015](BUG-015.md) | Le rapport échoue dès qu'une page contient un tracker | - | P1 | À corriger |
 | [BUG-006](BUG-006.md) | La CI échoue sur GitHub | — | P1 | À corriger |
 | [BUG-004](BUG-004.md) | Les cookies tiers ne sont jamais détectés | — | P1 | À corriger |
 | [BUG-010](BUG-010.md) | Le popup charge des polices depuis Google | — | P1 | À corriger |
 | [BUG-016](BUG-016.md) | Le popup garde l'ancienne note pendant le calcul de la nouvelle | - | P1 | À corriger |
 | [BUG-017](BUG-017.md) | Le popup et le rapport peuvent donner deux notes différentes | - | P1 | À corriger |
 | [BUG-019](BUG-019.md) | La note baisse pour des détails anodins comme utm_source | - | P1 | À corriger |
+| [BUG-021](BUG-021.md) | Un site visité peut masquer une partie du rapport téléchargé | - | P2 | À corriger |
 | [TS-022](TS-022.md) | Plugin — Détection cookies tiers dans headers réseau | — | P1 | À faire |
 | [TS-026](TS-026.md) | Plugin — Afficher les trackers avec un nom lisible, une catégorie et une description | — | P0 — CRITIQUE | À faire |
 | [TS-025](TS-025.md) | Plugin — Enrichir les détections PII avec un contexte lisible | — | P1 | À faire |
@@ -49,6 +49,7 @@ avec leur explication et un score RGPD (voir [FREE-002](FREE-002.md)). Hors vers
 | [BUG-003](BUG-003.md) | Le popup affiche toujours la note A et le score 100 | — | P0 | Corrigé |
 | [BUG-005](BUG-005.md) | Aucune notification ne s'affiche | — | P1 | Corrigé |
 | [BUG-009](BUG-009.md) | La note reste A malgré une donnée personnelle transmise | — | P0 | Corrigé |
+| [BUG-015](BUG-015.md) | Le rapport échoue dès qu'une page contient un tracker | - | P1 | Corrigé |
 | [BUG-018](BUG-018.md) | Une erreur de stockage coupait toutes les notifications | - | P1 | Corrigé |
 
 ## v0.2 : alertes utiles

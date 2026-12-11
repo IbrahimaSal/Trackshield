@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { resolve } from 'node:path'
@@ -17,15 +18,21 @@ const EXTENSION = resolve(__dirname, '../apps/plugin/dist')
 const ANALYZER_URL = 'http://localhost:8100'
 const UNREACHABLE_URL = 'http://localhost:8199'
 const EMAIL = 'jean.test@example.com'
+// Présent dans les listes embarquées, et redirigé vers la machine locale : rien ne part chez Google
+const TRACKER = 'www.google-analytics.com'
 
 const PAGES: Record<string, string> = {
   '/propre': '<h1>Page sans collecte</h1>',
   '/fuite': `<h1>Page qui transmet un e-mail</h1>
     <script>setTimeout(() => fetch('/collecte?email=${encodeURIComponent(EMAIL)}'), 500)</script>`,
+  // La requête échoue (le serveur local ne parle pas HTTPS), mais l'extension l'a vue, une seule fois
+  '/tracker': `<h1>Page qui transmet un e-mail à un tracker</h1>
+    <script>setTimeout(() => fetch('https://${TRACKER}:' + location.port + '/collecte?email=${encodeURIComponent(EMAIL)}'), 500)</script>`,
 }
 
 interface TabState {
   domain: string | null
+  trackers: unknown[]
   piis: unknown[]
 }
 
@@ -45,7 +52,11 @@ test.beforeAll(async () => {
 
   context = await chromium.launchPersistentContext('', {
     channel: 'chromium',
-    args: [`--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`],
+    args: [
+      `--disable-extensions-except=${EXTENSION}`,
+      `--load-extension=${EXTENSION}`,
+      `--host-resolver-rules=MAP ${TRACKER} 127.0.0.1`,
+    ],
   })
   worker = context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker')
   page = context.pages()[0] ?? await context.newPage()
@@ -75,15 +86,18 @@ function readTabState(): Promise<TabState | undefined> {
 }
 
 /** Visite une page, puis ouvre le popup avec ce que l'extension y a détecté. */
-async function openPopupOn(path: string, expectedPiis: number): Promise<Page> {
+async function openPopupOn(path: string, expectedPiis: number, expectedTrackers = 0): Promise<Page> {
   await page.bringToFront()
-  await page.goto(`${siteUrl}${path}`)
 
   let visited: TabState | undefined
-  await expect.poll(async () => {
-    visited = await readTabState()
-    return visited?.domain === 'localhost' ? visited.piis.length : -1
-  }).toBe(expectedPiis)
+  // Juste après son démarrage, l'extension charge encore ses listes de trackers : on recharge la page au besoin
+  await expect(async () => {
+    await page.goto(`${siteUrl}${path}`)
+    await expect.poll(async () => {
+      visited = await readTabState()
+      return visited?.domain === 'localhost' ? [visited.piis.length, visited.trackers.length] : null
+    }, { timeout: 3000 }).toEqual([expectedPiis, expectedTrackers])
+  }).toPass()
 
   const popup = await context.newPage()
   await popup.goto(`chrome-extension://${new URL(worker.url()).host}/src/popup/popup.html`)
@@ -123,6 +137,25 @@ test('son rapport affiche C et 74/100, sans l’e-mail en clair', async () => {
   await expect(popup.getByText('74.0 / 100')).toBeVisible()
   await expect(popup.locator('body')).toContainText('(grade C)')
   await expect(popup.locator('body')).not.toContainText(EMAIL)
+})
+
+test('le rapport d’une page avec tracker le nomme et masque l’e-mail, aussi dans le HTML téléchargé', async () => {
+  const popup = await openPopupOn('/tracker', 1, 1)
+
+  await popup.getByRole('button', { name: 'Rapport', exact: true }).click()
+  await popup.getByRole('button', { name: 'Générer le rapport' }).click()
+
+  await expect(popup.getByText('google-analytics', { exact: true })).toBeVisible()
+  await expect(popup.locator('body')).toContainText('je••••@example.com')
+  await expect(popup.locator('body')).not.toContainText(EMAIL)
+
+  const downloading = popup.waitForEvent('download')
+  await popup.getByRole('button', { name: 'Télécharger HTML' }).click()
+  const html = await readFile(await (await downloading).path(), 'utf8')
+
+  expect(html).toContain('google-analytics')
+  expect(html).toContain('je••••@example.com')
+  expect(html).not.toContain(EMAIL)
 })
 
 test('sans analyseur, le popup affiche « non calculé », jamais A', async () => {

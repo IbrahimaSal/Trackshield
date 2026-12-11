@@ -1,31 +1,22 @@
 import { useState } from 'react'
+import type { ReportRequestDto, ReportResponse } from '@trackshield/shared-types'
 import type { View } from '../App.js'
 import { useSessionStore } from '../stores/session.store.js'
 import { PiiTag } from '../components/domain/PiiTag.js'
-import { PII_SEVERITY } from '../types/pii.js'
+import { TrackerRow } from '../components/domain/TrackerRow.js'
 import { SEVERITY_COLORS } from '../types/severity.js'
 
 interface ReportViewProps {
   onNavigate: (view: View) => void
 }
 
-interface ReportData {
-  url: string
-  grade: string
-  score: number
-  trackers: { name: string; category: string; url: string }[]
-  piis: { type: string; maskedValue: string; destination: string; timestamp: number }[]
-  summary: string
-  recommendations: string[]
-}
-
 type State =
   | { status: 'idle' }
   | { status: 'loading' }
-  | { status: 'success'; report: ReportData }
+  | { status: 'success'; report: ReportResponse }
   | { status: 'error'; degraded: boolean }
 
-function buildHtml(report: ReportData): string {
+function buildHtml(report: ReportResponse): string {
   return `<!DOCTYPE html>
 <html lang="fr">
 <head><meta charset="UTF-8"><title>Rapport Trackshield — ${report.url}</title></head>
@@ -36,13 +27,13 @@ function buildHtml(report: ReportData): string {
 <h2>Résumé</h2><p>${report.summary}</p>
 <h2>Recommandations</h2><ul>${report.recommendations.map((r) => `<li>${r}</li>`).join('')}</ul>
 <h2>Trackers (${report.trackers.length})</h2>
-<ul>${report.trackers.map((t) => `<li>${t.name} — ${t.category} — ${t.url}</li>`).join('')}</ul>
+<ul>${report.trackers.map((t) => `<li>${t.company} — ${t.category} — ${t.domain}</li>`).join('')}</ul>
 <h2>Données personnelles détectées (${report.piis.length})</h2>
-<ul>${report.piis.map((p) => `<li>${p.type} : ${p.maskedValue} → ${p.destination}</li>`).join('')}</ul>
+<ul>${report.piis.map((p) => `<li>${p.type} : ${p.masked_value} → ${p.destination}</li>`).join('')}</ul>
 </body></html>`
 }
 
-function downloadHtml(report: ReportData): void {
+function downloadHtml(report: ReportResponse): void {
   const blob = new Blob([buildHtml(report)], { type: 'text/html' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
@@ -62,20 +53,21 @@ export default function ReportView({ onNavigate }: ReportViewProps): JSX.Element
       const { analyzerUrl } = await chrome.storage.local.get('analyzerUrl') as { analyzerUrl?: string }
       const url = analyzerUrl ?? 'http://localhost:8000'
 
+      const request: ReportRequestDto = {
+        url: currentDomain ?? 'unknown',
+        trackers: trackers.map(({ domain, category, company }) => ({ domain, category, company })),
+        piis: piis.map((p) => ({ type: p.type, masked_value: p.maskedValue, destination: p.destination })),
+        cookie_count: 0,
+        non_eu_destination_ratio: 0,
+      }
       const response = await fetch(`${url}/report`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          url: currentDomain ?? 'unknown',
-          trackers: trackers.map((t) => ({ name: t.company, category: t.category, url: t.domain })),
-          piis: piis.map((p) => ({ type: p.type, masked_value: p.maskedValue, destination: p.destination })),
-          cookie_count: 0,
-          non_eu_destination_ratio: 0,
-        }),
+        body: JSON.stringify(request),
       })
 
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
-      const report = await response.json() as ReportData
+      const report = await response.json() as ReportResponse
       setState({ status: 'success', report })
     } catch {
       setState({ status: 'error', degraded: score !== null })
@@ -157,11 +149,20 @@ export default function ReportView({ onNavigate }: ReportViewProps): JSX.Element
               <div className="flex flex-col gap-1">
                 {state.report.piis.map((p, i) => (
                   <div key={i} className="flex items-center gap-2">
-                    <span className="font-mono text-[10px] text-white/70">{p.maskedValue}</span>
-                    <PiiTag type={p.type as Parameters<typeof PiiTag>[0]['type']} />
+                    <span className="font-mono text-[10px] text-white/70">{p.masked_value}</span>
+                    <PiiTag type={p.type} />
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {state.report.trackers.length > 0 && (
+            <div>
+              <p className="text-[10px] font-semibold text-white/50 mb-1">TRACKERS</p>
+              {state.report.trackers.map((t) => (
+                <TrackerRow key={t.domain} tracker={t} />
+              ))}
             </div>
           )}
 

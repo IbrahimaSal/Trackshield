@@ -1,4 +1,4 @@
-import type { TrackerMatch } from '@trackshield/shared-types'
+import type { ReportTracker, TrackerMatch } from '@trackshield/shared-types'
 import { CompanyAvatar } from '../primitives/CompanyAvatar.js'
 import { Badge } from '../primitives/Badge.js'
 
@@ -24,7 +24,7 @@ const CATEGORY_COLOR: Record<TrackerMatch['category'], string> = {
 }
 
 interface TrackerRowProps {
-  tracker: TrackerMatch
+  tracker: ReportTracker
 }
 
 export function TrackerRow({ tracker }: TrackerRowProps): JSX.Element {
