@@ -16,20 +16,34 @@ type State =
   | { status: 'success'; report: ReportResponse }
   | { status: 'error'; degraded: boolean }
 
+const HTML_ENTITIES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+}
+
+/** Certaines valeurs du rapport viennent du site visité : elles ne doivent pas être lues comme du HTML. */
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (char) => HTML_ENTITIES[char] ?? char)
+}
+
 function buildHtml(report: ReportResponse): string {
+  const e = escapeHtml
   return `<!DOCTYPE html>
 <html lang="fr">
-<head><meta charset="UTF-8"><title>Rapport Trackshield — ${report.url}</title></head>
+<head><meta charset="UTF-8"><title>Rapport Trackshield — ${e(report.url)}</title></head>
 <body>
 <h1>Rapport d'audit RGPD</h1>
-<p><strong>URL :</strong> ${report.url}</p>
-<p><strong>Note :</strong> ${report.grade} (${report.score.toFixed(1)}/100)</p>
-<h2>Résumé</h2><p>${report.summary}</p>
-<h2>Recommandations</h2><ul>${report.recommendations.map((r) => `<li>${r}</li>`).join('')}</ul>
+<p><strong>URL :</strong> ${e(report.url)}</p>
+<p><strong>Note :</strong> ${e(report.grade)} (${report.score.toFixed(1)}/100)</p>
+<h2>Résumé</h2><p>${e(report.summary)}</p>
+<h2>Recommandations</h2><ul>${report.recommendations.map((r) => `<li>${e(r)}</li>`).join('')}</ul>
 <h2>Trackers (${report.trackers.length})</h2>
-<ul>${report.trackers.map((t) => `<li>${t.company} — ${t.category} — ${t.domain}</li>`).join('')}</ul>
+<ul>${report.trackers.map((t) => `<li>${e(t.company)} — ${e(t.category)} — ${e(t.domain)}</li>`).join('')}</ul>
 <h2>Données personnelles détectées (${report.piis.length})</h2>
-<ul>${report.piis.map((p) => `<li>${p.type} : ${p.masked_value} → ${p.destination}</li>`).join('')}</ul>
+<ul>${report.piis.map((p) => `<li>${e(p.type)} : ${e(p.masked_value)} → ${e(p.destination)}</li>`).join('')}</ul>
 </body></html>`
 }
 

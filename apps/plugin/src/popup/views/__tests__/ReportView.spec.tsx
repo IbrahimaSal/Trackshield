@@ -22,10 +22,10 @@ function visitPageWithTracker(): void {
   })
 }
 
-async function generateReport(): Promise<void> {
+async function generateReport(report: typeof mockReport = mockReport): Promise<void> {
   vi.mocked(fetch).mockResolvedValue({
     ok: true,
-    json: async () => mockReport,
+    json: async () => report,
   } as Response)
   render(<ReportView onNavigate={mockNavigate} />)
   fireEvent.click(screen.getByRole('button', { name: /générer/i }))
@@ -162,6 +162,29 @@ describe('ReportView', () => {
     expect(html).toContain('www.google-analytics.com')
     expect(html).toContain('je••••@example.com')
     expect(html).not.toContain('undefined')
+  })
+
+  it("écrit les valeurs comme du texte dans le HTML téléchargé, sans cacher la suite", async () => {
+    // Un site choisit les 4 premiers caractères d'une valeur masquée : "<!--" mettrait la suite en commentaire
+    const hostile = '<!--<b>'
+    await generateReport({
+      ...mockReport,
+      url: hostile,
+      summary: hostile,
+      recommendations: [hostile],
+      trackers: [{ domain: hostile, category: 'analytics', company: hostile }],
+      piis: [
+        { type: 'ID_PUB', masked_value: hostile, destination: hostile },
+        { type: 'EMAIL', masked_value: 'je••••@example.com', destination: 'dernier.example' },
+      ],
+    })
+    fireEvent.click(screen.getByRole('button', { name: /télécharger/i }))
+
+    const html = await readBlob(vi.mocked(URL.createObjectURL).mock.calls[0]![0] as Blob)
+    const file = new DOMParser().parseFromString(html, 'text/html')
+    expect(file.body.textContent).toContain('je••••@example.com → dernier.example')
+    expect(file.querySelector('b')).toBeNull()
+    expect(html).not.toContain('<!--')
   })
 
   it("le bouton retour appelle onNavigate avec 'main'", () => {
