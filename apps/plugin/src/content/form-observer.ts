@@ -6,12 +6,22 @@ const FIELD_PII_MAP: Record<string, PiiType> = {
   phone: 'TEL',
 }
 
+/** Après un rechargement de l'extension, ce script reste dans la page sans plus personne à qui parler. */
+function send(message: Record<string, unknown>): void {
+  if (!chrome.runtime?.id) {
+    observer.disconnect()
+    return
+  }
+  // Le service worker peut s'arrêter avant d'avoir reçu le message
+  chrome.runtime.sendMessage(message)?.catch(() => {})
+}
+
 function onFieldChange(event: Event): void {
   const input = event.target as HTMLInputElement
   const piiType: PiiType | undefined = FIELD_PII_MAP[input.type] ?? FIELD_PII_MAP[input.name?.toLowerCase()]
   if (!piiType) return
 
-  chrome.runtime.sendMessage({
+  send({
     kind: 'form-pii-detected',
     piiType,
     fieldName: input.name,
@@ -62,7 +72,7 @@ function collectStorageValues(): Record<string, string> {
 function sendStorageValues(): void {
   const values = collectStorageValues()
   if (Object.keys(values).length === 0) return
-  chrome.runtime.sendMessage({ kind: 'storage-values', values })
+  send({ kind: 'storage-values', values })
 }
 
 function startObserving(): void {

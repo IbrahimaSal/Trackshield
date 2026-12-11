@@ -65,7 +65,11 @@ export class BadgeManager {
 
   private render(tabId: number, state: TabState): void {
     const count = state.trackers.length
-    chrome.action.setBadgeText({ tabId, text: count > 0 ? String(count) : '' })
-    chrome.action.setBadgeBackgroundColor({ tabId, color: getSeverityColor(state) })
+    Promise.all([
+      chrome.action.setBadgeText({ tabId, text: count > 0 ? String(count) : '' }),
+      chrome.action.setBadgeBackgroundColor({ tabId, color: getSeverityColor(state) }),
+    ])
+      // L'onglet a pu être fermé pendant que ses requêtes étaient traitées : il n'a plus de badge
+      .catch(() => {})
   }
 }
