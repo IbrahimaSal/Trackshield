@@ -161,6 +161,16 @@ describe('ReportView', () => {
     ])
   })
 
+  it("n'envoie qu'une fois une donnée partie plusieurs fois vers le même destinataire, comme le popup", async () => {
+    visitPageWithTracker()
+    const [email] = useSessionStore.getState().piis
+    useSessionStore.setState({ piis: [email!, { ...email!, timestamp: 2000 }, { ...email!, timestamp: 3000 }] })
+    await generateReport()
+
+    const [, init] = vi.mocked(fetch).mock.calls[0]!
+    expect(JSON.parse(init?.body as string)).toEqual(contract.request)
+  })
+
   it("affiche le nom des trackers et les valeurs masquées de la réponse", async () => {
     await generateReport()
 

@@ -25,6 +25,8 @@ const PAGES: Record<string, string> = {
   '/propre': '<h1>Page sans collecte</h1>',
   '/fuite': `<h1>Page qui transmet un e-mail</h1>
     <script>setTimeout(() => fetch('/collecte?email=${encodeURIComponent(EMAIL)}'), 500)</script>`,
+  '/repetition': `<h1>Page qui transmet cinq fois le même e-mail</h1>
+    <script>setTimeout(() => { for (let i = 0; i < 5; i++) fetch('/collecte?email=${encodeURIComponent(EMAIL)}&n=' + i) }, 500)</script>`,
   // La requête échoue (le serveur local ne parle pas HTTPS), mais l'extension l'a vue, une seule fois
   '/tracker': `<h1>Page qui transmet un e-mail à un tracker</h1>
     <script>setTimeout(() => fetch('https://${TRACKER}:' + location.port + '/collecte?email=${encodeURIComponent(EMAIL)}'), 500)</script>`,
@@ -134,6 +136,17 @@ test('le rapport d’une page avec tracker le nomme et masque l’e-mail, aussi 
   expect(html).toContain('Google Analytics')
   expect(html).toContain('je••••@example.com')
   expect(html).not.toContain(EMAIL)
+})
+
+test('un e-mail envoyé cinq fois ne compte qu’une fois : même note dans le popup et le rapport', async () => {
+  const popup = await openPopupOn('/repetition', 5)
+  await expect(popup.getByText('Score RGPD : C')).toBeVisible()
+
+  await popup.getByRole('button', { name: 'Rapport', exact: true }).click()
+  await popup.getByRole('button', { name: 'Générer le rapport' }).click()
+
+  await expect(popup.getByText('74.0 / 100')).toBeVisible()
+  await expect(popup.getByText('je••••@example.com')).toHaveCount(1)
 })
 
 test('sans analyseur, le popup affiche « non calculé », jamais A', async () => {

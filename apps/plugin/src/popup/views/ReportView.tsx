@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { ReportRequestDto, ReportResponse } from '@trackshield/shared-types'
 import type { View } from '../App.js'
-import { useSessionStore } from '../stores/session.store.js'
+import { useSessionStore, selectUniquePiis } from '../stores/session.store.js'
 import { PiiTag } from '../components/domain/PiiTag.js'
 import { TrackerRow } from '../components/domain/TrackerRow.js'
 import { SEVERITY_COLORS } from '../types/severity.js'
@@ -75,7 +75,8 @@ export default function ReportView({ onNavigate }: ReportViewProps): JSX.Element
           category,
           company: displayName ?? company,
         })),
-        piis: piis.map((p) => ({ type: p.type, masked_value: p.maskedValue, destination: p.destination })),
+        // Sans doublons, comme pour le score du popup : sinon les deux notes diffèrent
+        piis: selectUniquePiis(piis).map((p) => ({ type: p.type, masked_value: p.maskedValue, destination: p.destination })),
         cookie_count: 0,
         non_eu_destination_ratio: 0,
       }
