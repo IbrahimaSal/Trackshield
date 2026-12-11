@@ -11,6 +11,9 @@ export type View = 'main' | 'live' | 'flux' | 'alerts' | 'report' | 'settings'
 export default function App(): JSX.Element {
   const [view, setView] = useState<View>('main')
 
+  // Le popup défile d'un bloc : sans cela, un écran s'ouvre à la hauteur où l'on avait laissé le précédent
+  useEffect(() => { window.scrollTo(0, 0) }, [view])
+
   return (
     <div className="flex h-full min-h-[480px] bg-surface">
       {view === 'main' && <PopupMain onNavigate={setView} />}

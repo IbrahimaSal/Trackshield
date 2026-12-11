@@ -10,6 +10,7 @@ import { TrackerRow } from '../components/domain/TrackerRow.js'
 import { useSessionStore, selectUniquePiis } from '../stores/session.store.js'
 import { OkBox } from '../components/blocks/OkBox.js'
 import { countData } from '../types/pii-lines.js'
+import { namedFirst } from '../types/tracker-order.js'
 
 interface PopupMainProps {
   onNavigate: (view: View) => void
@@ -22,6 +23,10 @@ export default function PopupMain({ onNavigate }: PopupMainProps): JSX.Element {
   const hasAlerts = piis.length > 0
   const trackerCount = trackers.length
   const piiCount = countData(piis, currentDomain)
+  // Un nom peut répondre à plusieurs adresses : une seule ligne suffit à le montrer
+  const preview = Array.from(
+    new Map(namedFirst(trackers).map((t) => [t.displayName ?? t.company, t])).values(),
+  ).slice(0, 3)
   // Une chaîne, pour ne redemander le score que si les types détectés changent
   const piiTypes = uniquePiis.map((pii) => pii.type).join(',')
 
@@ -55,8 +60,8 @@ export default function PopupMain({ onNavigate }: PopupMainProps): JSX.Element {
               Trackers actifs
             </div>
             <div>
-              {trackers.slice(0, 3).map((t, i) => (
-                <TrackerRow key={i} tracker={t} />
+              {preview.map((t) => (
+                <TrackerRow key={t.domain} tracker={t} />
               ))}
             </div>
           </>

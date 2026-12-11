@@ -250,3 +250,29 @@ describe('FluxView : titre de la liste des entreprises', () => {
     expect(screen.getByText('Ces entreprises savent que vous êtes ici')).toBeInTheDocument()
   })
 })
+
+describe('FluxView : sur un site chargé', () => {
+  const trackers: TrackerMatch[] = [
+    ...Array.from({ length: 30 }, (_, i): TrackerMatch => ({
+      domain: `regie${i}.example`, category: 'advertising', company: `regie${i}.example`, requestCount: 1,
+    })),
+    { ...TRACKER_FB, displayName: 'Facebook Pixel', trackerDescription: 'Signale à Facebook ce que vous faites ici' },
+  ]
+
+  it('montre les données transmises avant la liste des entreprises', () => {
+    useSessionStore.setState({ trackers, piis: [PII_EMAIL] })
+    render(<FluxView onNavigate={mockNavigate} />)
+
+    const data = screen.getByText('Données personnelles transmises')
+    const companies = screen.getByText('Ces entreprises savent que vous êtes ici')
+    expect(data.compareDocumentPosition(companies) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('commence la liste des entreprises par celles que l’on sait nommer', () => {
+    useSessionStore.setState({ trackers, piis: [] })
+    render(<FluxView onNavigate={mockNavigate} />)
+
+    const named = screen.getByText('Facebook Pixel')
+    expect(named.compareDocumentPosition(screen.getByText('regie0.example')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+})

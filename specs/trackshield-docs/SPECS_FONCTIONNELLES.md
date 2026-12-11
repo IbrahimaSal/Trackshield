@@ -180,7 +180,10 @@ Votre numéro de téléphone a été envoyé à : facebook.com, doubleclick.net
 - Sous le nom, une phrase dit à quoi sert la donnée. Un clic sur la ligne ouvre le détail (ce que l'entreprise
   déclare en faire, et qui la reçoit), un second le referme
 - Un usage n'est écrit que si l'entreprise le déclare elle-même. Sinon le détail dit qu'on ne sait pas
-- Dans la vue Flux, la liste des entreprises contactées s'intitule « Ces entreprises savent que vous êtes ici »
+- Dans la vue Flux, les données transmises viennent en premier, puis la liste des entreprises contactées, intitulée
+  « Ces entreprises savent que vous êtes ici »
+- Les trackers reconnus sont montrés avant les adresses inconnues ; l'écran principal en montre trois, sans répéter
+  un nom
 - Chaque détection PII est horodatée et enregistrée dans l'historique local
 - Précision ≥ 95% sur jeu de test de 500 requêtes
 

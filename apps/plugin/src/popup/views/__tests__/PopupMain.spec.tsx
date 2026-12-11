@@ -147,3 +147,30 @@ describe('PopupMain : compteur et liste', () => {
     expect(screen.getByText('2 données exposées')).toBeInTheDocument()
   })
 })
+
+describe('PopupMain : sur un site chargé', () => {
+  const raw = (domain: string): TrackerMatch => ({ domain, category: 'advertising', company: domain, displayName: domain, requestCount: 1 })
+  const named = (displayName: string, domain: string): TrackerMatch => ({
+    domain, category: 'advertising', company: domain, displayName, trackerDescription: 'Affiche des publicités', requestCount: 1,
+  })
+  const shownTrackers = (): string[] => screen.getAllByTitle(/\.example$/).map((element) => element.textContent ?? '')
+
+  it('montre les trackers nommés avant les adresses brutes, même détectés après', () => {
+    useSessionStore.setState({
+      trackers: [raw('a.example'), raw('b.example'), raw('c.example'), named('Criteo', 'criteo.example'), named('Outbrain', 'outbrain.example')],
+    })
+    render(<PopupMain onNavigate={mockNavigate} />)
+
+    expect(shownTrackers()).toEqual(['Criteo', 'Outbrain', 'a.example'])
+  })
+
+  it('ne répète pas un nom qui répond à plusieurs adresses', () => {
+    useSessionStore.setState({
+      trackers: [named('Google Ads', 'un.example'), named('Google Ads', 'deux.example'), named('Criteo', 'criteo.example')],
+    })
+    render(<PopupMain onNavigate={mockNavigate} />)
+
+    expect(shownTrackers()).toEqual(['Google Ads', 'Criteo'])
+    expect(screen.getByText('3 trackers')).toBeInTheDocument()
+  })
+})

@@ -8,6 +8,7 @@ import { PiiTag } from '../components/domain/PiiTag.js'
 import { MaskedValue } from '../components/primitives/MaskedValue.js'
 import { useSessionStore, piiKey } from '../stores/session.store.js'
 import { PII_SEVERITY, piiName } from '../types/pii.js'
+import { namedFirst } from '../types/tracker-order.js'
 import { CATEGORY_COLOR, CATEGORY_SEVERITY } from '../types/tracker-category.js'
 import { CATEGORY_LABEL } from '../../shared/tracker-category.js'
 
@@ -58,55 +59,12 @@ export default function FluxView({ onNavigate }: FluxViewProps): JSX.Element {
           <p style={{ fontSize: 12, color: '#4E5368', marginTop: 8 }}>Aucun flux détecté.</p>
         ) : (
           <>
-            {trackers.length > 0 && (
-              <>
-                <div style={{ fontSize: 10, fontWeight: 600, color: '#4E5368', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: 8 }}>
-                  Ces entreprises savent que vous êtes ici
-                </div>
-                <div style={{ marginBottom: piis.length > 0 ? 14 : 0 }}>
-                  {trackers.map((tracker, i) => {
-                    const name = tracker.displayName ?? tracker.company
-                    return (
-                      <div
-                        key={i}
-                        className="flex items-center last:border-0"
-                        style={{ gap: 10, padding: '7px 0', borderBottom: '1px solid rgba(255,255,255,.06)' }}
-                      >
-                        <CompanyAvatar
-                          initials={name.slice(0, 1).toUpperCase()}
-                          color={CATEGORY_COLOR[tracker.category]}
-                        />
-                        <div className="flex-1 min-w-0">
-                          <div className="truncate" title={tracker.domain} style={{ fontSize: 12, fontWeight: 500, color: '#EEF0F8' }}>
-                            {name}
-                          </div>
-                          {name !== tracker.domain && (
-                            <div className="truncate" style={{ fontSize: 10, color: '#4E5368', fontFamily: "'DM Mono', monospace" }}>
-                              {tracker.domain}
-                            </div>
-                          )}
-                          {tracker.trackerDescription && (
-                            <div style={{ fontSize: 10, color: '#8B90A8', lineHeight: 1.4, marginTop: 2 }}>
-                              {tracker.trackerDescription}
-                            </div>
-                          )}
-                        </div>
-                        <Badge severity={CATEGORY_SEVERITY[tracker.category]} className="shrink-0 whitespace-nowrap">
-                          {CATEGORY_LABEL[tracker.category]}
-                        </Badge>
-                      </div>
-                    )
-                  })}
-                </div>
-              </>
-            )}
-
             {visiblePiis.length > 0 && (
               <>
                 <div style={{ fontSize: 10, fontWeight: 600, color: '#4E5368', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: 8 }}>
                   Données personnelles transmises
                 </div>
-                <div className="flex flex-col" style={{ gap: 12 }}>
+                <div className="flex flex-col" style={{ gap: 12, marginBottom: trackers.length > 0 ? 14 : 0 }}>
                   {Array.from(grouped.entries()).map(([destination, entries]) => {
                     const name = entries.find(({ pii }) => pii.destinationName)?.pii.destinationName
                     return (
@@ -143,6 +101,49 @@ export default function FluxView({ onNavigate }: FluxViewProps): JSX.Element {
                         ))}
                       </div>
                     </div>
+                    )
+                  })}
+                </div>
+              </>
+            )}
+
+            {trackers.length > 0 && (
+              <>
+                <div style={{ fontSize: 10, fontWeight: 600, color: '#4E5368', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: 8 }}>
+                  Ces entreprises savent que vous êtes ici
+                </div>
+                <div>
+                  {namedFirst(trackers).map((tracker, i) => {
+                    const name = tracker.displayName ?? tracker.company
+                    return (
+                      <div
+                        key={i}
+                        className="flex items-center last:border-0"
+                        style={{ gap: 10, padding: '7px 0', borderBottom: '1px solid rgba(255,255,255,.06)' }}
+                      >
+                        <CompanyAvatar
+                          initials={name.slice(0, 1).toUpperCase()}
+                          color={CATEGORY_COLOR[tracker.category]}
+                        />
+                        <div className="flex-1 min-w-0">
+                          <div className="truncate" title={tracker.domain} style={{ fontSize: 12, fontWeight: 500, color: '#EEF0F8' }}>
+                            {name}
+                          </div>
+                          {name !== tracker.domain && (
+                            <div className="truncate" style={{ fontSize: 10, color: '#4E5368', fontFamily: "'DM Mono', monospace" }}>
+                              {tracker.domain}
+                            </div>
+                          )}
+                          {tracker.trackerDescription && (
+                            <div style={{ fontSize: 10, color: '#8B90A8', lineHeight: 1.4, marginTop: 2 }}>
+                              {tracker.trackerDescription}
+                            </div>
+                          )}
+                        </div>
+                        <Badge severity={CATEGORY_SEVERITY[tracker.category]} className="shrink-0 whitespace-nowrap">
+                          {CATEGORY_LABEL[tracker.category]}
+                        </Badge>
+                      </div>
                     )
                   })}
                 </div>
