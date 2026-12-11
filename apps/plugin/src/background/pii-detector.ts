@@ -141,6 +141,8 @@ export class PiiDetector {
         source: 'cookie',
         label: entry.label,
         description: entry.description,
+        owner: entry.owner,
+        category: entry.category,
       })
     }
 

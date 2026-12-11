@@ -20,6 +20,9 @@ export interface PiiDetection {
   certainty?: 'high' | 'low'
   /** Source de la détection : 'form' = valeur saisie par l'user, 'url' = paramètre connu, absent = regex */
   source?: 'form' | 'url' | 'storage' | 'cookie'
+  /** Cookies connus uniquement : entreprise qui a déposé le cookie, et à quoi il sert */
+  owner?: string
+  category?: TrackerCategory
   /** Label humain lisible (ex: "Identifiant de clic Google Ads") */
   label?: string
   /** Description de l'impact pour l'utilisateur */

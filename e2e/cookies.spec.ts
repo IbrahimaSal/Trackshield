@@ -15,6 +15,8 @@ test.beforeAll(async () => {
   // Cookie tiers, tel que Facebook l'aurait déposé lors d'une visite précédente
   await extension.context.addCookies([
     { name: '_fbp', value: COOKIE_VALUE, domain: '.facebook.com', path: '/', secure: true, sameSite: 'None' },
+    // Cookie absent de la base : il ne doit rien produire
+    { name: 'panier', value: 'article-42', domain: '.facebook.com', path: '/', secure: true, sameSite: 'None' },
   ])
 })
 
@@ -24,13 +26,18 @@ test.afterAll(async () => {
   site.close()
 })
 
-test('un cookie tiers connu envoyé à un tracker est détecté et masqué', async () => {
+test('un cookie tiers connu est détecté, masqué et attribué à son propriétaire ; un cookie inconnu est ignoré', async () => {
   const state = await visitUntil(extension, `http://localhost:${site.port}`, ({ piis }) =>
     piis.some((pii) => pii.source === 'cookie'))
 
-  expect(state.piis.find((pii) => pii.source === 'cookie')).toMatchObject({
-    label: 'Identifiant Facebook Pixel',
-    destination: 'pixel.facebook.com',
-  })
+  const cookies = state.piis.filter((pii) => pii.source === 'cookie')
+  expect(cookies).toEqual([
+    expect.objectContaining({
+      label: 'Identifiant Facebook Pixel',
+      destination: 'pixel.facebook.com',
+      owner: 'Facebook / Meta',
+      category: 'advertising',
+    }),
+  ])
   expect(JSON.stringify(state)).not.toContain(COOKIE_VALUE)
 })

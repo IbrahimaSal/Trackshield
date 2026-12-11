@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { PiiDetector } from '../src/background/pii-detector.js'
+import { KNOWN_COOKIES } from '../src/background/known-cookies.js'
 
 const detector = new PiiDetector()
 const DEST = 'pixel.facebook.com'
@@ -74,6 +75,29 @@ describe('PiiDetector.scanHeaders — cookies connus', () => {
   it("détecte plusieurs cookies connus dans le même header", () => {
     const results = detector.scanHeaders(headers('_fbp=fb.1.123.456; _ga=GA1.2.123.456'), DEST)
     expect(results).toHaveLength(2)
+  })
+})
+
+describe('PiiDetector.scanHeaders : ce que produit chaque cookie référencé', () => {
+  it('référence au moins les 10 cookies demandés', () => {
+    expect(Object.keys(KNOWN_COOKIES)).toEqual(expect.arrayContaining(
+      ['_fbp', '_fbc', '_ga', '_gid', 'IDE', 'uuid2', 'tt_webid', '_ttp', 'NID', 'DSID'],
+    ))
+  })
+
+  it.each(Object.entries(KNOWN_COOKIES))('%s donne son libellé, son impact, son propriétaire et sa catégorie', (name, entry) => {
+    const [detection] = detector.scanHeaders(headers(`${name}=valeur-secrete-123456`), DEST)
+
+    expect(detection).toMatchObject({
+      label: entry.label,
+      description: entry.description,
+      owner: entry.owner,
+      category: entry.category,
+      certainty: 'high',
+      source: 'cookie',
+    })
+    expect(['advertising', 'analytics']).toContain(entry.category)
+    expect(JSON.stringify(detection)).not.toContain('secrete')
   })
 })
 

@@ -13,7 +13,15 @@ declare const chrome: {
 export interface TabState {
   domain: string | null
   trackers: Array<{ domain: string; displayName?: string }>
-  piis: Array<{ type: string; maskedValue: string; destination: string; source?: string; label?: string }>
+  piis: Array<{
+    type: string
+    maskedValue: string
+    destination: string
+    source?: string
+    label?: string
+    owner?: string
+    category?: string
+  }>
 }
 
 export function readTabState(worker: Worker): Promise<TabState | undefined> {
