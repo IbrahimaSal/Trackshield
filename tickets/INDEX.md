@@ -72,6 +72,7 @@ La user story US-02 des spécifications. BUG-012 est traité par BUG-013 et TS-0
 | ID | Titre | Checklist | Priorité | Statut |
 |---|---|---|---|---|
 | [BUG-023](BUG-023.md) | Le site visité est compté comme tracker | - | P1 | À corriger |
+| [BUG-027](BUG-027.md) | Une chaîne aléatoire est prise pour une adresse e-mail | - | P1 | À corriger |
 | [BUG-025](BUG-025.md) | Deux inscriptions simultanées avec le même e-mail donnent une erreur 500 | - | P2 | À corriger |
 | [BUG-026](BUG-026.md) | Le déploiement échouera dès que la CI sera verte sur main | - | P2 | À corriger |
 | [BUG-007](BUG-007.md) | Cookies et destinations ignorés dans le score | — | P2 | À corriger |

@@ -40,15 +40,26 @@ Total : 14 heures. Cible : semaines 48 et 49 (du 23 novembre au 6 décembre 2026
 
 ## Critères d'acceptation du jalon
 
-- [ ] TS-022, TS-026, TS-025 et BUG-002 sont au statut `Fait` dans `INDEX.md`
-- [ ] `pnpm turbo typecheck` et `pnpm turbo test` passent sur l'ensemble du monorepo
-- [ ] `mypy apps/analyzer/src` passe en mode strict
+- [x] TS-022, TS-026, TS-025 et BUG-002 sont au statut `Fait` dans `INDEX.md`
+- [x] `pnpm turbo typecheck` et `pnpm turbo test` passent sur l'ensemble du monorepo
+- [x] `mypy apps/analyzer/src` passe en mode strict
 - [ ] L'extension se charge en mode développeur et, sur un site d'actualité grand public, affiche :
       au moins un tracker avec un nom commercial, une catégorie et une description lisible ;
       au moins une détection PII avec son label et sa phrase d'impact ; un score RGPD
-- [ ] Trois captures d'écran sont produites pour le README (voir FREE-003)
-- [ ] Le `README.md` indique l'état réel : ce qui marche, ce qui n'est pas fait, les limites connues
+- [x] Trois captures d'écran sont produites pour le README (voir FREE-003)
+- [x] Le `README.md` indique l'état réel : ce qui marche, ce qui n'est pas fait, les limites connues
 
 ## Dépend de
 
 [FREE-001](FREE-001.md) — le dépôt doit d'abord être sauvé et poussé.
+
+## Vérification (2026-12-11)
+
+Un seul critère n'est pas rempli. Sur `lemonde.fr`, `lefigaro.fr`, `20minutes.fr` et `leparisien.fr`, l'extension
+affiche des trackers nommés et une note, mais **aucune donnée avec son libellé et sa phrase d'impact** : en navigation
+simple, seuls des identifiants publicitaires partent, et la vue Flux ne montre que l'e-mail, le téléphone et la
+localisation. La seule adresse vue était un faux positif ([BUG-027](BUG-027.md)). Le parcours complet est vérifié sur
+une page de test (`e2e/pii-context.spec.ts`).
+
+À décider : afficher aussi les identifiants publicitaires dans la vue Flux, ou reformuler le critère pour une page
+avec formulaire.
