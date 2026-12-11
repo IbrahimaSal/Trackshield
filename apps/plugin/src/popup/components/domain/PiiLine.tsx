@@ -49,7 +49,7 @@ export function PiiLine({ line: { pii, count, recipients, variant }, ownSite }: 
                 {declaredUses.uses.map((use) => <li key={use}>{use}</li>)}
               </ul>
             </>
-          ) : pii.type === 'ID_PUB' && !pii.selfExplanatory && (
+          ) : pii.type === 'ID_PUB' && (
             <p>Nous ne savons pas en détail ce que ce code permet.</p>
           )}
           <p className="mt-1 text-white/50">{ownSite ? 'Collecté par ce site :' : 'Envoyé à :'}</p>

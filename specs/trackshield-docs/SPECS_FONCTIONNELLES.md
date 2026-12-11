@@ -165,6 +165,8 @@ Votre numéro de téléphone a été envoyé à : facebook.com, doubleclick.net
 - Les valeurs détectées sont affichées tronquées (`+336••••5678`)
 - Chaque donnée affichée dit trois choses : ce que c'est en français (« Identifiant Pinterest »), sa valeur masquée,
   et qui la reçoit. Aucun nom technique n'est affiché (`ID_PUB`, nom d'une clé de stockage)
+- Une valeur rangée dans le navigateur qui ne désigne personne (le choix fait sur le bandeau de cookies, la page d'où
+  vient le visiteur) n'est ni affichée ni comptée dans la note, même recopiée sous un autre nom
 - Une donnée dont on ignore la nature est présentée comme telle (« Code gardé dans votre navigateur »). Quand son nom
   technique montre qu'elle désigne la personne, elle s'appelle « Numéro que ce site vous a attribué »
 - Les données sont rangées en « Collecté par ce site » et « Envoyé à d'autres entreprises ». Deux adresses d'un même

@@ -1,3 +1,5 @@
+import { isIdentifierKey } from './known-storage-keys.js'
+
 export interface StoredPiiMatch {
   key: string
   value: string
@@ -10,8 +12,11 @@ export class StorageTracker {
   private stored = new Map<string, string>()
 
   addValues(values: Record<string, string>): void {
-    for (const [key, value] of Object.entries(values)) {
-      if (value.length >= MIN_VALUE_LENGTH) {
+    const entries = Object.entries(values)
+    // Écartées à la valeur et pas seulement au nom : les régies recopient le choix sur les cookies sous les leurs
+    const ignored = new Set(entries.filter(([key]) => !isIdentifierKey(key)).map(([, value]) => value))
+    for (const [key, value] of entries) {
+      if (value.length >= MIN_VALUE_LENGTH && !ignored.has(value)) {
         this.stored.set(key, value)
       }
     }

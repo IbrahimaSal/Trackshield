@@ -13,6 +13,7 @@
 | DT-005 | Schéma de stockage jamais utilisé | `apps/plugin/src/storage/schemas.ts` n'est importé nulle part et recopie les types partagés | À tenir à jour à la main sans que rien ne le vérifie | Le retirer, ou l'utiliser à la lecture du stockage | Faible | Ouvert |
 | DT-006 | Secret JWT de repli | `apps/api/src/auth/jwt-secret.ts` utilise `changeme` si `JWT_SECRET` est absent | Un déploiement sans la variable accepterait des jetons forgés par n'importe qui | Refuser de démarrer sans `JWT_SECRET` hors développement | Haute | Ouvert |
 | DT-007 | Pas de renouvellement du jeton | Aucune route de rafraîchissement, alors que `.env.example` fixe `JWT_EXPIRES_IN=15m`, désormais appliqué | Il faut se reconnecter toutes les 15 minutes | Ajouter la route, ou allonger la durée en attendant | Moyenne | Ouvert |
+| DT-008 | Choix sur les cookies reconnu à son seul nom | `NOT_IDENTIFIERS` (`known-storage-keys.ts`) ne contient que les noms relevés sur `lemonde.fr` (BUG-029) | Un bandeau qui range le choix sous un autre nom le ferait compter comme identifiant | Relever les noms sur d'autres sites, ou reconnaître le format de la valeur | Moyenne | Ouvert |
 
 ## À investiguer
 

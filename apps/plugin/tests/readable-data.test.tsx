@@ -106,13 +106,11 @@ describe('Chaque donnée est nommée en clair', () => {
     expect(JSON.stringify(detections)).not.toContain(STORED['ls:cto_bidid'])
   })
 
-  it.each(['Votre choix sur les cookies', "La page d'où vous venez"])('ne prétend pas ignorer ce qu’est « %s »', (label) => {
-    const detection = detections.find((d) => d.label === label)!
-    render(<PiiBox detections={[detection]} />)
+  it('ne montre ni ne compte le choix sur les cookies et la page de provenance', () => {
+    const masked = detections.filter((d) => d.source === 'storage').map((d) => d.maskedValue)
 
-    fireEvent.click(screen.getByRole('button'))
-
-    expect(screen.queryByText('Nous ne savons pas en détail ce que ce code permet.')).not.toBeInTheDocument()
+    expect(masked).not.toContain('CQqe••••')
+    expect(masked).not.toContain('exte••••')
   })
 
   it('reconnaît d’où viennent les identifiants rangés dans le navigateur', () => {
@@ -124,7 +122,6 @@ describe('Chaque donnée est nommée en clair', () => {
       'Identifiant Outbrain',
       'Identifiant Spotify',
       'Identifiant Facebook Pixel',
-      'Votre choix sur les cookies',
       'Code gardé dans votre navigateur',
       'Identifiant Taboola',
       'Identifiant Criteo',

@@ -35,8 +35,6 @@ export interface PiiDetection {
   description?: string
   /** Absent quand l'usage n'est pas documenté par l'entreprise */
   declaredUses?: DeclaredUses
-  /** Vrai quand la description dit tout, comme pour un choix sur les cookies : ce n'est pas un code opaque */
-  selfExplanatory?: boolean
   /** Numéro distinguant deux valeurs qui se ressemblent une fois masquées. Ne dit rien de la valeur */
   valueId?: number
 }

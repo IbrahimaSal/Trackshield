@@ -98,3 +98,37 @@ describe('StorageTracker — clear', () => {
     expect(matches).toHaveLength(0)
   })
 })
+
+describe('StorageTracker : ce qui ne désigne personne', () => {
+  // Forme relevée sur lemonde.fr : la chaîne de consentement IAB (raccourcie) et le mot noté par Chartbeat
+  const CONSENT = 'CQvEGIAQvEGIAAKAxAFRDXFsAP'
+  const ID = '3b9f1c2a-7d44-4e1a'
+
+  it.each([
+    ['ck:euconsent-v2', CONSENT],
+    ['ls:OB-CNSNT-2', CONSENT],
+    ['ls:_cb_svref', 'external'],
+    ['ck:_cb_svref', 'external'],
+  ])('ignore la valeur rangée sous %s', (key, value) => {
+    const tracker = new StorageTracker()
+    tracker.addValues({ [key]: value })
+
+    expect(tracker.findInRequest(`https://t.com?x=${value}`)).toEqual([])
+  })
+
+  it('ignore aussi une copie de cette valeur rangée sous un nom inconnu', () => {
+    const tracker = new StorageTracker()
+    tracker.addValues({ 'ls:copie_d_une_regie': CONSENT, 'ck:euconsent-v2': CONSENT })
+
+    expect(tracker.findInRequest(`https://t.com?c=${CONSENT}`)).toEqual([])
+  })
+
+  it('détecte toujours un identifiant rangé à côté', () => {
+    const tracker = new StorageTracker()
+    tracker.addValues({ 'ck:euconsent-v2': CONSENT, 'ls:OB-USER-TOKEN': ID })
+
+    const matches = tracker.findInRequest(`https://t.com?c=${CONSENT}&u=${ID}`)
+
+    expect(matches.map((m) => m.key)).toEqual(['ls:OB-USER-TOKEN'])
+  })
+})

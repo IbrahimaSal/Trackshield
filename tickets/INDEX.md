@@ -10,11 +10,12 @@ avec leur explication et un score RGPD (voir [FREE-002](FREE-002.md)). Hors vers
 
 | ID | Titre | Checklist | Priorité | Statut |
 |---|---|---|---|---|
-| [BUG-029](BUG-029.md) | Le choix de consentement aux cookies est compté comme identifiant publicitaire | - | P1 | À corriger |
 | [BUG-030](BUG-030.md) | Chrome affiche un bouton « Erreurs » sur l'extension | - | P2 | À corriger |
+| [BUG-031](BUG-031.md) | Une date gardée par le site est comptée comme identifiant publicitaire | - | P2 | À corriger |
 | [BUG-006](BUG-006.md) | La CI échoue sur GitHub | — | P1 | À corriger |
 | [FREE-003](FREE-003.md) | Dépôt — README public, captures d'écran et licence | — | P1 | À faire |
 | [FREE-002](FREE-002.md) | Jalon v0 — clôturer les 4 tickets restants et figer un périmètre démontrable | — | P0 | À faire |
+| [BUG-029](BUG-029.md) | Le choix de consentement aux cookies est compté comme identifiant publicitaire | - | P1 | Corrigé |
 | [BUG-028](BUG-028.md) | Le popup montre des données sans dire ce que c'est | - | P0 | Corrigé |
 | [BUG-002](BUG-002.md) | API — Auth controller manquant (pas de POST /auth/login) | — | P1 | Corrigé |
 | [TS-025](TS-025.md) | Plugin — Enrichir les détections PII avec un contexte lisible | — | P1 | Fait |
