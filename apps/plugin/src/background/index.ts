@@ -28,7 +28,7 @@ chrome.webRequest.onBeforeSendHeaders.addListener(
       .map((pii) => nameDestination(pii, details.url, trackerMatcher.match(details.url)?.category))
     if (cookiePiis.length > 0) {
       badgeManager.update(details.tabId, { piis: cookiePiis, tracker: null })
-      void notificationManager.notify(cookiePiis)
+      void notificationManager.notify(cookiePiis, details)
       syncClient.enqueue({ piis: cookiePiis, tracker: null, url: details.url, tabId: details.tabId })
     }
   },
@@ -67,7 +67,7 @@ chrome.webRequest.onBeforeRequest.addListener(
     if (piis.length > 0 || tracker !== null) {
       const namedPiis = piis.map((pii) => nameDestination(pii, details.url, tracker?.category))
       badgeManager.update(details.tabId, { piis: namedPiis, tracker })
-      void notificationManager.notify(namedPiis)
+      void notificationManager.notify(namedPiis, details)
       syncClient.enqueue({ piis: namedPiis, tracker, url: details.url, tabId: details.tabId })
     }
   },

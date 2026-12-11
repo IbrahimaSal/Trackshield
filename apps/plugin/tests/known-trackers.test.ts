@@ -15,6 +15,27 @@ describe('Référentiel des trackers', () => {
     expect(tracker.description).not.toMatch(/pixel|sdk|beacon|endpoint/i)
   })
 
+  it.each(['Google', 'Facebook', 'Twitter', 'HubSpot'])(
+    'rattache tous les produits %s à une même entreprise, pour ne notifier qu’une fois',
+    (brand) => {
+      const products = Object.values(KNOWN_TRACKERS).filter((t) => t.displayName.startsWith(brand))
+      expect(new Set(products.map((t) => t.company))).toEqual(new Set([brand]))
+    },
+  )
+
+  it('donne une entreprise à chaque produit dont la marque en a plusieurs', () => {
+    const byBrand = new Map<string, Set<string>>()
+    for (const { displayName } of Object.values(KNOWN_TRACKERS)) {
+      const brand = displayName.split(' ')[0]!
+      byBrand.set(brand, (byBrand.get(brand) ?? new Set<string>()).add(displayName))
+    }
+    const orphans = Object.values(KNOWN_TRACKERS)
+      .filter((t) => byBrand.get(t.displayName.split(' ')[0]!)!.size > 1 && !t.company)
+      .map((t) => t.displayName)
+
+    expect(orphans).toEqual([])
+  })
+
   it.each([
     ['https://doubleclick.net/x', 'Google Ads'],
     ['https://stats.g.doubleclick.net/x', 'Google Ads'],

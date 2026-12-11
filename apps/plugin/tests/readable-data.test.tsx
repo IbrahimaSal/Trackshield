@@ -13,6 +13,13 @@ vi.mock('../src/background/tracker-matcher.js', () => ({
   },
 }))
 
+// Son envoi différé de 5 secondes se déclencherait après la fin du test, sans `chrome`
+vi.mock('../src/background/sync-client.js', () => ({
+  SyncClient: class {
+    enqueue = (): void => {}
+  },
+}))
+
 type Listener = (...args: unknown[]) => void
 
 /** Noms techniques qu'un utilisateur ne doit jamais voir. */

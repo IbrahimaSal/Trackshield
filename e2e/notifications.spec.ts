@@ -28,8 +28,9 @@ const EMAIL = 'jean.test@example.com'
 
 const PAGES: Record<string, string> = {
   '/propre': '<h1>Page sans collecte</h1>',
+  // 127.0.0.1 joue l'autre entreprise : le même serveur, sous une adresse qui n'est pas celle du site visité
   '/fuite': `<h1>Page qui transmet un e-mail</h1>
-    <script>setTimeout(() => fetch('/collecte?email=${encodeURIComponent(EMAIL)}'), 500)</script>`,
+    <script>setTimeout(() => fetch(\`http://127.0.0.1:\${location.port}/collecte?email=${encodeURIComponent(EMAIL)}\`, { mode: 'no-cors' }), 500)</script>`,
 }
 
 interface TabState {
@@ -118,8 +119,8 @@ test('une page qui transmet un e-mail notifie une fois, sans l’e-mail en clair
   await expect.poll(countShownNotifications).toBe(1)
   const sent = await sentNotifications()
   expect(sent).toHaveLength(1)
-  expect(sent[0]!.title).toBe('localhost a reçu votre adresse e-mail')
-  expect(sent[0]!.message).toBe('Autre')
+  expect(sent[0]!.title).toBe('127.0.0.1 a reçu votre adresse e-mail')
+  expect(sent[0]!.message).toBe('Autre · pendant votre visite sur localhost')
   expect(JSON.stringify(sent)).not.toContain(EMAIL)
 })
 

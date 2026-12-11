@@ -72,7 +72,10 @@ test('un e-mail envoyé à un tracker connu le nomme, dans la notification et da
 
   const sent = await worker.evaluate(() => globalThis.sentNotifications)
   expect(sent).toEqual([
-    expect.objectContaining({ title: 'Facebook Pixel a reçu votre adresse e-mail', message: 'Réseaux sociaux' }),
+    expect.objectContaining({
+      title: 'Facebook Pixel a reçu votre adresse e-mail',
+      message: 'Réseaux sociaux · pendant votre visite sur localhost',
+    }),
   ])
 
   const popup = await openPopup(context, worker, visited)

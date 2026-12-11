@@ -5,10 +5,13 @@ export interface KnownTracker {
   category: TrackerCategory
   /** Une phrase sans jargon, 100 caractères au plus */
   description: string
+  /** Renseignée quand l'entreprise a plusieurs produits ici. Sinon le nom du produit suffit à la désigner */
+  company?: string
 }
 
 const FACEBOOK_PIXEL: KnownTracker = {
   displayName: 'Facebook Pixel',
+  company: 'Facebook',
   category: 'social',
   description: 'Signale à Facebook ce que vous faites ici pour vous montrer des publicités',
 }
@@ -32,31 +35,37 @@ const AMPLITUDE: KnownTracker = {
 export const KNOWN_TRACKERS: Record<string, KnownTracker> = {
   'doubleclick.net': {
     displayName: 'Google Ads',
+    company: 'Google',
     category: 'advertising',
     description: 'Mesure vos actions pour cibler des publicités sur le réseau Google',
   },
   'ad.doubleclick.net': {
     displayName: 'Google Display Ads',
+    company: 'Google',
     category: 'advertising',
     description: 'Affiche des images publicitaires de Google et compte vos clics',
   },
   'googlesyndication.com': {
     displayName: 'Google AdSense',
+    company: 'Google',
     category: 'advertising',
     description: 'Affiche des publicités choisies par Google selon votre navigation',
   },
   'googleadservices.com': {
     displayName: 'Google Ads Services',
+    company: 'Google',
     category: 'advertising',
     description: 'Indique à Google si une publicité vous a conduit à acheter ou à vous inscrire',
   },
   'google-analytics.com': {
     displayName: 'Google Analytics',
+    company: 'Google',
     category: 'analytics',
     description: 'Mesure les pages que vous consultez et le temps que vous y passez',
   },
   'googletagmanager.com': {
     displayName: 'Google Tag Manager',
+    company: 'Google',
     category: 'analytics',
     description: "Permet au site d'ajouter d'autres outils de suivi, de Google ou d'ailleurs",
   },
@@ -65,6 +74,7 @@ export const KNOWN_TRACKERS: Record<string, KnownTracker> = {
   'facebook.com/tr': FACEBOOK_PIXEL,
   'connect.facebook.net': {
     displayName: 'Facebook SDK',
+    company: 'Facebook',
     category: 'social',
     description: "Relie ce site à Facebook, qui peut ainsi savoir que vous l'avez visité",
   },
@@ -85,11 +95,13 @@ export const KNOWN_TRACKERS: Record<string, KnownTracker> = {
   },
   'twitter.com/i/adsct': {
     displayName: 'Twitter Pixel',
+    company: 'Twitter',
     category: 'social',
     description: 'Signale à Twitter (X) ce que vous faites ici pour vous montrer des publicités',
   },
   't.co': {
     displayName: 'Twitter Analytics',
+    company: 'Twitter',
     category: 'social',
     description: 'Compte les clics sur les liens partagés sur Twitter (X)',
   },
@@ -110,11 +122,13 @@ export const KNOWN_TRACKERS: Record<string, KnownTracker> = {
   },
   'js.hsforms.net': {
     displayName: 'HubSpot',
+    company: 'HubSpot',
     category: 'analytics',
     description: 'Gère les formulaires du site et enregistre ce que vous y saisissez',
   },
   'track.hubspot.com': {
     displayName: 'HubSpot Tracking',
+    company: 'HubSpot',
     category: 'analytics',
     description: 'Suit vos visites pour que le site sache ce qui vous intéresse',
   },

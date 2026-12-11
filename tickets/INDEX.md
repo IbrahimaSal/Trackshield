@@ -66,12 +66,16 @@ La user story US-02 des spécifications. BUG-012 est traité par BUG-013 et TS-0
 |---|---|---|---|---|
 | [BUG-013](BUG-013.md) | Les notifications ne respectent pas la règle d'alerte | — | P1 | À corriger |
 | [BUG-020](BUG-020.md) | Les données envoyées au site visité font baisser sa note | - | P1 | À corriger |
+| [BUG-037](BUG-037.md) | Les données envoyées par un formulaire ne sont pas détectées | - | P1 | À corriger |
 | [TS-028](TS-028.md) | Plugin — Rendre l'écran Alertes accessible et le remplir | — | P1 | À faire |
 | [TS-029](TS-029.md) | Plugin : Dire à quoi servent les autres identifiants | - | P2 | À faire |
 | [BUG-012](BUG-012.md) | Notification : le clic ne fait rien et les titres sont mal accordés | — | P2 | À corriger |
 | [BUG-014](BUG-014.md) | Les écrans Trackers live et Paramètres sont inaccessibles | — | P1 | À corriger |
 | [BUG-024](BUG-024.md) | Le popup présente un utm_source comme une donnée personnelle | - | P2 | À corriger |
 | [BUG-011](BUG-011.md) | La détection par formulaire n'est pas branchée | — | P2 | À corriger |
+| [BUG-036](BUG-036.md) | La localisation s'affiche « lat=•••• » | - | P2 | À corriger |
+| [TS-031](TS-031.md) | Plugin : Boutons, durée et réglages des notifications | - | P2 | À faire |
+| [BUG-038](BUG-038.md) | Un autre domaine du site visité est pris pour une autre entreprise | - | P2 | À corriger |
 | [TS-027](TS-027.md) | Plugin — Ranger les données du popup selon le destinataire | — | P1 | Fait |
 
 ## v1.0 : score et synchronisation fiables

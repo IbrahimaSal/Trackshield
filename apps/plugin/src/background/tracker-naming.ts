@@ -1,4 +1,5 @@
 import type { PiiDetection, TrackerCategory, TrackerMatch } from '@trackshield/shared-types'
+import { siteOf } from '../shared/same-site.js'
 import { KNOWN_TRACKERS, type KnownTracker } from './known-trackers.js'
 
 /** Cherche l'entrée la plus précise : un chemin avant son domaine, un sous-domaine avant son parent. */
@@ -30,6 +31,13 @@ export function nameTracker(tracker: TrackerMatch, url: string): TrackerMatch {
     displayName: known.displayName,
     trackerDescription: known.description,
   }
+}
+
+/** L'entreprise derrière un destinataire. Quand on ne la connaît pas, son nom de domaine en tient lieu. */
+export function recipientCompany({ destination, destinationName }: PiiDetection): string {
+  if (!destinationName) return siteOf(destination)
+  const known = Object.values(KNOWN_TRACKERS).find((tracker) => tracker.displayName === destinationName)
+  return known?.company ?? destinationName
 }
 
 export function nameDestination(
