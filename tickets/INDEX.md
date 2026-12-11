@@ -11,7 +11,6 @@ avec leur explication et un score RGPD (voir [FREE-002](FREE-002.md)). Hors vers
 | ID | Titre | Checklist | Priorité | Statut |
 |---|---|---|---|---|
 | [BUG-006](BUG-006.md) | La CI échoue sur GitHub | — | P1 | À corriger |
-| [BUG-004](BUG-004.md) | Les cookies tiers ne sont jamais détectés | — | P1 | À corriger |
 | [BUG-010](BUG-010.md) | Le popup charge des polices depuis Google | — | P1 | À corriger |
 | [BUG-016](BUG-016.md) | Le popup garde l'ancienne note pendant le calcul de la nouvelle | - | P1 | À corriger |
 | [BUG-017](BUG-017.md) | Le popup et le rapport peuvent donner deux notes différentes | - | P1 | À corriger |
@@ -21,6 +20,7 @@ avec leur explication et un score RGPD (voir [FREE-002](FREE-002.md)). Hors vers
 | [BUG-002](BUG-002.md) | API — Auth controller manquant (pas de POST /auth/login) | — | P1 | À corriger |
 | [FREE-003](FREE-003.md) | Dépôt — README public, captures d'écran et licence | — | P1 | À faire |
 | [FREE-002](FREE-002.md) | Jalon v0 — clôturer les 4 tickets restants et figer un périmètre démontrable | — | P0 | À faire |
+| [BUG-004](BUG-004.md) | Les cookies tiers ne sont jamais détectés | — | P1 | Corrigé |
 | [TS-026](TS-026.md) | Plugin — Afficher les trackers avec un nom lisible, une catégorie et une description | — | P0 — CRITIQUE | Fait |
 | [FREE-001](FREE-001.md) | Dépôt — sauver les 5 commits orphelins et créer le remote GitHub | — | P0 — CRITIQUE | Fait |
 | [TS-020](TS-020.md) | Plugin — Détection via localStorage et cookies first-party | — | P1 | Fait |
@@ -70,6 +70,7 @@ La user story US-02 des spécifications. BUG-012 est traité par BUG-013 et TS-0
 
 | ID | Titre | Checklist | Priorité | Statut |
 |---|---|---|---|---|
+| [BUG-023](BUG-023.md) | Le site visité est compté comme tracker | - | P1 | À corriger |
 | [BUG-007](BUG-007.md) | Cookies et destinations ignorés dans le score | — | P2 | À corriger |
 | [BUG-008](BUG-008.md) | La synchronisation n'envoie pas de jeton | — | P2 | À corriger |
 | [BUG-022](BUG-022.md) | Intercom n'est pas détecté comme tracker | - | P2 | À corriger |

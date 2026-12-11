@@ -31,7 +31,8 @@ chrome.webRequest.onBeforeSendHeaders.addListener(
     }
   },
   { urls: ['<all_urls>'] },
-  ['requestHeaders'],
+  // Sans 'extraHeaders', Chrome ne transmet pas l'en-tête Cookie à l'extension
+  ['requestHeaders', 'extraHeaders'],
 )
 
 chrome.webRequest.onBeforeRequest.addListener(
