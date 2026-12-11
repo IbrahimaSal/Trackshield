@@ -104,7 +104,8 @@ Version 0.1, fonctionnelle en local.
 **Ce qui marche**
 
 - Trackers détectés, les plus courants nommés en clair avec leur catégorie et leur rôle.
-- E-mail, téléphone, localisation et cookies publicitaires connus détectés et masqués.
+- E-mail, téléphone, localisation et identifiants publicitaires détectés et masqués.
+- Chaque donnée est nommée en français, rangée selon qui la reçoit, et détaillée au clic.
 - Note RGPD, identique dans le popup et dans le rapport téléchargeable.
 - Notification quand une donnée part.
 - API : inscription et connexion.
@@ -115,7 +116,13 @@ Version 0.1, fonctionnelle en local.
 - Les données envoyées au site visité lui-même font baisser sa note ([BUG-020](tickets/BUG-020.md)).
 - Certaines chaînes aléatoires sont prises pour des adresses e-mail ([BUG-027](tickets/BUG-027.md)).
 - Les notifications sont trop nombreuses sur un site chargé en publicité ([BUG-013](tickets/BUG-013.md)).
-- L'écran Alertes n'est pas encore accessible ([TS-028](tickets/TS-028.md)).
+- Une date gardée par un site peut être prise pour un identifiant publicitaire ([BUG-031](tickets/BUG-031.md)).
+- Le popup et le rapport donnent la même note, mais pas le même nombre de données ([BUG-032](tickets/BUG-032.md)).
+- Les écrans Alertes ([TS-028](tickets/TS-028.md)), Trackers live et Paramètres ([BUG-014](tickets/BUG-014.md)) ne sont
+  pas encore accessibles.
+- Sur un site chargé en publicité, les données et les trackers nommés sont noyés dans la liste
+  ([BUG-035](tickets/BUG-035.md)).
+- Chrome peut afficher un bouton « Erreurs » sur l'extension, sans effet sur le popup ([BUG-030](tickets/BUG-030.md)).
 - Les cookies et le pays des serveurs ne pèsent pas encore dans la note ([BUG-007](tickets/BUG-007.md)).
 - La synchronisation vers l'API ne fonctionne pas encore ([BUG-008](tickets/BUG-008.md)).
 
@@ -127,8 +134,8 @@ Version 0.1, fonctionnelle en local.
 
 ## En chiffres
 
-- 58 tickets suivis dans [`tickets/`](tickets/INDEX.md).
-- 39 fichiers de tests, dont 8 de bout en bout.
+- 68 tickets suivis dans [`tickets/`](tickets/INDEX.md).
+- 42 fichiers de tests, dont 10 de bout en bout.
 - TypeScript en mode strict et `mypy --strict`, vérifiés en CI.
 
 ## Licence

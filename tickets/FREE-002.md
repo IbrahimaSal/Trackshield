@@ -4,7 +4,7 @@ titre: Jalon v0 — clôturer les 4 tickets restants et figer un périmètre dé
 module: Transverse
 checklist: —
 priorité: P0
-statut: À faire
+statut: Fait
 auteur: Plan d'action freelance (dc/PLAN_ACTION_PROJETS.md)
 ---
 
@@ -21,8 +21,8 @@ propre fichier et ses propres critères d'acceptation.
 
 ## Hors périmètre v0
 
-- Le déploiement cloud (Vercel, Railway, Supabase, Upstash). `DEPLOIEMENT.md` existe déjà et
-  documente la démarche : provisionner les services ne prouve rien de plus et coûte une demi-journée.
+- Le déploiement cloud (Vercel, Railway, Supabase, Upstash), reporté dans [TS-030](TS-030.md). `DEPLOIEMENT.md`
+  existe déjà et documente la démarche : provisionner les services ne prouve rien de plus et coûte une demi-journée.
 - TS-021 (fingerprinting) et TS-024 (trackers CNAME-cloakés), qui restent en cadrage. Les laisser
   visibles dans l'INDEX est un atout : ils montrent que le sujet est maîtrisé plus loin que ce qui est livré.
 
@@ -43,7 +43,7 @@ Total : 14 heures. Cible : semaines 48 et 49 (du 23 novembre au 6 décembre 2026
 - [x] TS-022, TS-026, TS-025 et BUG-002 sont au statut `Fait` dans `INDEX.md`
 - [x] `pnpm turbo typecheck` et `pnpm turbo test` passent sur l'ensemble du monorepo
 - [x] `mypy apps/analyzer/src` passe en mode strict
-- [ ] L'extension se charge en mode développeur et, sur un site d'actualité grand public, affiche :
+- [x] L'extension se charge en mode développeur et, sur un site d'actualité grand public, affiche :
       au moins un tracker avec un nom commercial, une catégorie et une description lisible ;
       au moins une détection PII avec son label et sa phrase d'impact ; un score RGPD
 - [x] Trois captures d'écran sont produites pour le README (voir FREE-003)
@@ -55,11 +55,12 @@ Total : 14 heures. Cible : semaines 48 et 49 (du 23 novembre au 6 décembre 2026
 
 ## Vérification (2026-12-11)
 
-Un seul critère n'est pas rempli. Sur `lemonde.fr`, `lefigaro.fr`, `20minutes.fr` et `leparisien.fr`, l'extension
-affiche des trackers nommés et une note, mais **aucune donnée avec son libellé et sa phrase d'impact** : en navigation
-simple, seuls des identifiants publicitaires partent, et la vue Flux ne montre que l'e-mail, le téléphone et la
-localisation. La seule adresse vue était un faux positif ([BUG-027](BUG-027.md)). Le parcours complet est vérifié sur
-une page de test (`e2e/pii-context.spec.ts`).
+Premier passage : sur quatre sites d'actualité, seuls des identifiants publicitaires partaient et la vue Flux ne les
+montrait pas. [BUG-028](BUG-028.md) les y a ajoutés avec leur explication.
 
-À décider : afficher aussi les identifiants publicitaires dans la vue Flux, ou reformuler le critère pour une page
-avec formulaire.
+Second passage, sur `lemonde.fr` avec l'extension non empaquetée dans un Chromium neuf, après « Accepter et
+continuer » : 135 à 141 trackers dont 25 avec nom, catégorie et description ; des identifiants avec libellé et phrase
+d'impact (Facebook Pixel, Google DoubleClick, Outbrain, Pinterest) ; note D ; aucune erreur dans le popup. Avant
+d'accepter : 5 trackers, aucune donnée.
+
+Défaut relevé : [BUG-035](BUG-035.md).

@@ -13,9 +13,10 @@ avec leur explication et un score RGPD (voir [FREE-002](FREE-002.md)). Hors vers
 | [BUG-030](BUG-030.md) | Chrome affiche un bouton « Erreurs » sur l'extension | - | P2 | À corriger |
 | [BUG-031](BUG-031.md) | Une date gardée par le site est comptée comme identifiant publicitaire | - | P2 | À corriger |
 | [BUG-032](BUG-032.md) | Le popup et le rapport ne comptent pas les données de la même façon | - | P2 | À corriger |
+| [BUG-035](BUG-035.md) | Sur un site chargé, les données et les trackers nommés sont noyés | - | P2 | À corriger |
 | [BUG-006](BUG-006.md) | La CI échoue sur GitHub | — | P1 | À corriger |
 | [FREE-003](FREE-003.md) | Dépôt — README public, captures d'écran et licence | — | P1 | À faire |
-| [FREE-002](FREE-002.md) | Jalon v0 — clôturer les 4 tickets restants et figer un périmètre démontrable | — | P0 | À faire |
+| [FREE-002](FREE-002.md) | Jalon v0 — clôturer les 4 tickets restants et figer un périmètre démontrable | — | P0 | Fait |
 | [BUG-029](BUG-029.md) | Le choix de consentement aux cookies est compté comme identifiant publicitaire | - | P1 | Corrigé |
 | [BUG-028](BUG-028.md) | Le popup montre des données sans dire ce que c'est | - | P0 | Corrigé |
 | [BUG-002](BUG-002.md) | API — Auth controller manquant (pas de POST /auth/login) | — | P1 | Corrigé |
@@ -86,6 +87,7 @@ La user story US-02 des spécifications. BUG-012 est traité par BUG-013 et TS-0
 | [BUG-022](BUG-022.md) | Intercom n'est pas détecté comme tracker | - | P2 | À corriger |
 | [BUG-033](BUG-033.md) | La limite d'inscription se contourne par POST /api/users | - | P2 | À corriger |
 | [BUG-034](BUG-034.md) | Derrière un proxy, tous les utilisateurs partageraient la même limite de connexion | - | P2 | À corriger |
+| [TS-030](TS-030.md) | Mettre l'API et l'analyseur en ligne | - | P2 | À faire |
 
 ## v2.0 : détections avancées
 
