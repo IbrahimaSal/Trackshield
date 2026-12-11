@@ -72,7 +72,7 @@ describe('PiiDetector — paramètres URL connus (certainty: high)', () => {
 
   it("détecte utm_source avec type COMPORTEMENT", () => {
     const results = detector.scan('https://example.com?utm_source=newsletter')
-    const pii = results.find((r) => r.label?.includes('UTM'))
+    const pii = results.find((r) => r.label === "D'où vient votre visite")
     expect(pii).toBeDefined()
     expect(pii!.type).toBe('COMPORTEMENT')
   })
@@ -106,7 +106,7 @@ describe('PiiDetector — paramètres URL connus (certainty: high)', () => {
 
   it("ne duplique pas la détection fbclid via regex ID_PUB", () => {
     const results = detector.scan('https://example.com?fbclid=abc123')
-    const viaRegex = results.filter((r) => r.type === 'ID_PUB' && !r.label)
+    const viaRegex = results.filter((r) => r.type === 'ID_PUB' && r.source !== 'url')
     expect(viaRegex).toHaveLength(0)
   })
 })

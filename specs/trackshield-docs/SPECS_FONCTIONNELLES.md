@@ -163,6 +163,9 @@ Votre numéro de téléphone a été envoyé à : facebook.com, doubleclick.net
 
 - Faux positifs < 5% sur corpus de test de 100 sites
 - Les valeurs détectées sont affichées tronquées (`+336••••5678`)
+- Chaque donnée affichée dit trois choses : ce que c'est en français (« Identifiant Pinterest »), sa valeur masquée,
+  et qui la reçoit. Aucun nom technique n'est affiché (`ID_PUB`, nom d'une clé de stockage)
+- Une donnée dont on ignore la nature est présentée comme telle (« Code gardé dans votre navigateur »)
 - Chaque détection PII est horodatée et enregistrée dans l'historique local
 - Précision ≥ 95% sur jeu de test de 500 requêtes
 

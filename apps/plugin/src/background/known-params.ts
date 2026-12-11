@@ -14,102 +14,87 @@ export const KNOWN_PARAMS: Record<string, KnownParamEntry> = {
   // --- Facebook / Meta ---
   fbclid: {
     label: 'Identifiant de clic Facebook',
-    description:
-      'Facebook sait que vous avez clique sur une publicite et peut lier cette visite a votre profil Meta.',
+    description: 'Facebook sait que vous avez cliqué sur une publicité et peut relier cette visite à votre profil.',
     type: 'ID_PUB',
   },
   _fbp: {
-    label: 'Cookie de tracking Facebook Pixel',
-    description:
-      'Facebook Pixel suit votre navigation sur ce site et peut vous reconnaitre lors de vos prochaines visites.',
+    label: 'Identifiant Facebook Pixel',
+    description: 'Facebook suit votre navigation sur ce site et peut vous reconnaître à la prochaine visite.',
     type: 'ID_PUB',
   },
   _fbc: {
-    label: 'Identifiant de clic Facebook (cookie)',
-    description:
-      'Permet a Facebook de relier votre clic publicitaire a votre session de navigation actuelle.',
+    label: 'Identifiant de clic Facebook',
+    description: 'Facebook relie la publicité sur laquelle vous avez cliqué à cette visite.',
     type: 'ID_PUB',
   },
 
   // --- Google ---
   gclid: {
     label: 'Identifiant de clic Google Ads',
-    description:
-      'Google Ads sait que vous avez clique sur une pub Google et peut lier cette visite a votre compte Google.',
+    description: 'Google sait que vous avez cliqué sur une de ses publicités et peut relier cette visite à votre compte.',
     type: 'ID_PUB',
   },
   _ga: {
     label: 'Identifiant visiteur Google Analytics',
-    description:
-      'Google Analytics vous reconnait comme visiteur unique et suit votre parcours sur ce site.',
+    description: 'Google vous reconnaît comme un même visiteur et suit votre parcours sur ce site.',
     type: 'COMPORTEMENT',
   },
   _gid: {
     label: 'Identifiant de session Google Analytics',
-    description:
-      'Google Analytics suit votre session de navigation actuelle sur ce site.',
+    description: 'Google suit votre visite en cours sur ce site.',
     type: 'COMPORTEMENT',
   },
 
   // --- TikTok ---
   ttclid: {
     label: 'Identifiant de clic TikTok',
-    description:
-      'TikTok sait que vous avez clique sur une publicite et peut lier cette visite a votre compte TikTok.',
+    description: 'TikTok sait que vous avez cliqué sur une publicité et peut relier cette visite à votre compte.',
     type: 'ID_PUB',
   },
   _ttp: {
-    label: 'Cookie de tracking TikTok Pixel',
-    description:
-      'TikTok Pixel suit votre navigation sur ce site pour mesurer les conversions publicitaires.',
+    label: 'Identifiant TikTok Pixel',
+    description: 'TikTok suit votre navigation sur ce site pour mesurer ses publicités.',
     type: 'ID_PUB',
   },
 
   // --- Microsoft ---
   msclkid: {
     label: 'Identifiant de clic Microsoft Ads',
-    description:
-      'Microsoft Advertising (Bing Ads) sait que vous avez clique sur une pub et suit cette conversion.',
+    description: 'Microsoft sait que vous avez cliqué sur une de ses publicités.',
     type: 'ID_PUB',
   },
 
-  // --- UTM (campagnes marketing) ---
+  // --- Campagnes marketing (paramètres utm) ---
   utm_source: {
-    label: 'UTM - Source de campagne marketing',
-    description:
-      'Indique la provenance de votre visite (newsletter, reseau social, pub...) a des fins de mesure marketing.',
+    label: "D'où vient votre visite",
+    description: 'Newsletter, réseau social ou publicité : le site note ce qui vous a amené.',
     type: 'COMPORTEMENT',
   },
   utm_medium: {
-    label: 'UTM - Canal de campagne marketing',
-    description:
-      'Indique le canal marketing utilise pour vous amener sur ce site (email, cpc, social...).',
+    label: 'Par quel moyen vous êtes venu',
+    description: 'E-mail, publicité payante ou réseau social.',
     type: 'COMPORTEMENT',
   },
   utm_campaign: {
-    label: 'UTM - Nom de campagne marketing',
-    description:
-      'Identifie la campagne publicitaire precise qui a genere votre visite.',
+    label: 'La campagne qui vous a amené',
+    description: "L'opération publicitaire à l'origine de votre visite.",
     type: 'COMPORTEMENT',
   },
   utm_content: {
-    label: 'UTM - Contenu de campagne marketing',
-    description:
-      'Identifie quelle variante de publicite ou quel lien vous avez clique.',
+    label: 'Le lien que vous avez cliqué',
+    description: 'Quelle version de la publicité ou quel lien vous a amené.',
     type: 'COMPORTEMENT',
   },
   utm_term: {
-    label: 'UTM - Mot-cle de campagne',
-    description:
-      'Indique le mot-cle de recherche payant qui vous a amene sur ce site.',
+    label: 'Le mot que vous avez cherché',
+    description: 'La recherche qui a fait apparaître la publicité que vous avez suivie.',
     type: 'COMPORTEMENT',
   },
 
   // --- Mailchimp ---
   mc_eid: {
-    label: 'Identifiant email Mailchimp',
-    description:
-      'Mailchimp sait que vous avez ouvert cet email et suit votre comportement apres le clic.',
+    label: 'Identifiant de votre adresse e-mail',
+    description: "L'expéditeur de la newsletter sait que c'est vous qui avez cliqué.",
     type: 'ID_PUB',
   },
 }

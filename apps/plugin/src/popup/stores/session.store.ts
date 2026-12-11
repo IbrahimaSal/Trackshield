@@ -6,7 +6,8 @@ import type { TrackerMatch, PiiDetection, RgpdScore } from '@trackshield/shared-
  * comme les cookies _fbp et _fbc.
  */
 export function piiKey(pii: PiiDetection): string {
-  return `${pii.type}|${pii.label ?? ''}|${pii.maskedValue}|${pii.destination}`
+  // Plusieurs adresses d'une même entreprise ne font qu'un destinataire
+  return `${pii.type}|${pii.label ?? ''}|${pii.maskedValue}|${pii.destinationName ?? pii.destination}`
 }
 
 /** Une seule détection par donnée et par destinataire. */

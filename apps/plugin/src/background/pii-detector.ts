@@ -2,7 +2,7 @@ import type { PiiDetection, PiiType } from '@trackshield/shared-types'
 import { KNOWN_PARAMS } from './known-params.js'
 import { KNOWN_COOKIES } from './known-cookies.js'
 
-const PII_CONTEXT: Partial<Record<PiiType, { label: string; description: string }>> = {
+const PII_CONTEXT: Record<PiiType, { label: string; description: string }> = {
   EMAIL: {
     label: 'Votre adresse e-mail',
     description: "Permet de vous identifier sur d'autres sites et applis, même sans compte. Vous pourrez recevoir des publicités ciblées liées à cette visite.",
@@ -14,6 +14,19 @@ const PII_CONTEXT: Partial<Record<PiiType, { label: string; description: string 
   LOC: {
     label: 'Votre localisation',
     description: 'Votre position géographique est transmise. Elle peut servir à personnaliser les publicités selon votre ville ou quartier.',
+  },
+  COMPORTEMENT: {
+    label: 'Votre navigation',
+    description: 'Ce que vous consultez pendant cette visite est suivi, page après page.',
+  },
+  DEVICE: {
+    label: 'Votre appareil',
+    description: 'Des détails sur votre appareil sont transmis. Réunis, ils peuvent vous distinguer des autres.',
+  },
+  // Le seul identifiant reconnu par ce moyen est celui de Pinterest, voir PII_PATTERNS.ID_PUB
+  ID_PUB: {
+    label: 'Identifiant Pinterest',
+    description: "Pinterest vous reconnaît d'un site à l'autre, même sans compte.",
   },
 }
 
@@ -54,7 +67,9 @@ function mask(value: string, type: PiiType): string {
   if (type === 'TEL') {
     return `${value.slice(0, 4)}••••${value.slice(-4)}`
   }
-  return `${value.slice(0, 4)}••••`
+  if (type === 'LOC') return `${value.slice(0, 4)}••••`
+  // Les autres motifs ont la forme « nom=valeur » : la donnée est ce qui suit le signe égal
+  return maskParamValue(value.slice(value.indexOf('=') + 1))
 }
 
 function maskParamValue(value: string): string {
@@ -107,7 +122,8 @@ export class PiiDetector {
           destination,
           timestamp: Date.now(),
           ...(isKnown ? { certainty: 'high' as const, source: 'form' as const } : {}),
-          ...(ctx ? { label: ctx.label, description: ctx.description } : {}),
+          label: ctx.label,
+          description: ctx.description,
         })
       }
     }

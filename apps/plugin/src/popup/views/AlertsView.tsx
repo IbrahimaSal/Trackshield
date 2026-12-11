@@ -2,7 +2,7 @@ import type { View } from '../App.js'
 import { useAlertsStore } from '../stores/alerts.store.js'
 import { PiiTag } from '../components/domain/PiiTag.js'
 import { MaskedValue } from '../components/primitives/MaskedValue.js'
-import { PII_SEVERITY } from '../types/pii.js'
+import { PII_SEVERITY, piiName } from '../types/pii.js'
 import { SEVERITY_COLORS } from '../types/severity.js'
 import { CATEGORY_LABEL } from '../../shared/tracker-category.js'
 
@@ -50,6 +50,7 @@ export default function AlertsView({ onNavigate }: AlertsViewProps): JSX.Element
                 className="flex flex-col gap-1 p-2 rounded border border-border"
                 style={{ borderLeftColor: SEVERITY_COLORS[severity], borderLeftWidth: 2 }}
               >
+                <span className="text-[11px] font-medium">{piiName(alert.pii)}</span>
                 <div className="flex items-center gap-2">
                   <MaskedValue
                     value={alert.pii.maskedValue}

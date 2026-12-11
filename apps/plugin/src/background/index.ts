@@ -3,6 +3,7 @@ import { TrackerMatcherService } from './tracker-matcher.js'
 import { BadgeManager } from './badge-manager.js'
 import { SyncClient } from './sync-client.js'
 import { StorageTracker } from './storage-tracker.js'
+import { describeStoredValue } from './known-storage-keys.js'
 import { NotificationManager } from './notification-manager.js'
 import { nameDestination, nameTracker } from './tracker-naming.js'
 
@@ -56,7 +57,7 @@ chrome.webRequest.onBeforeRequest.addListener(
           timestamp: Date.now(),
           certainty: 'low',
           source: 'storage',
-          label: match.key,
+          ...describeStoredValue(match.key),
         })
       }
     }

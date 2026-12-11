@@ -7,7 +7,7 @@ import { Badge } from '../components/primitives/Badge.js'
 import { PiiTag } from '../components/domain/PiiTag.js'
 import { MaskedValue } from '../components/primitives/MaskedValue.js'
 import { useSessionStore, piiKey } from '../stores/session.store.js'
-import { PII_SEVERITY } from '../types/pii.js'
+import { PII_SEVERITY, piiName } from '../types/pii.js'
 import { CATEGORY_COLOR, CATEGORY_SEVERITY } from '../types/tracker-category.js'
 import { CATEGORY_LABEL } from '../../shared/tracker-category.js'
 
@@ -40,11 +40,12 @@ function groupByDestination(piis: PiiDetection[]): Map<string, GroupedEntry[]> {
   return result
 }
 
-const INTELLIGIBLE_TYPES = new Set<string>(['EMAIL', 'TEL', 'LOC'])
+/** Les données qui permettent de reconnaître ou de contacter quelqu'un */
+const SHOWN_TYPES = new Set<string>(['EMAIL', 'TEL', 'LOC', 'ID_PUB'])
 
 export default function FluxView({ onNavigate }: FluxViewProps): JSX.Element {
   const { trackers, piis, currentDomain } = useSessionStore()
-  const visiblePiis = piis.filter(p => INTELLIGIBLE_TYPES.has(p.type))
+  const visiblePiis = piis.filter(p => SHOWN_TYPES.has(p.type))
   const grouped = groupByDestination(visiblePiis)
   const isEmpty = trackers.length === 0 && visiblePiis.length === 0
 
@@ -123,6 +124,9 @@ export default function FluxView({ onNavigate }: FluxViewProps): JSX.Element {
                       <div className="flex flex-col pl-2" style={{ gap: 4, borderLeft: '1px solid rgba(255,255,255,.06)' }}>
                         {entries.map(({ pii, count }, i) => (
                           <div key={i} className="flex flex-col" style={{ gap: 2 }}>
+                            <div style={{ fontSize: 11, fontWeight: 500, color: '#EEF0F8' }}>
+                              {piiName(pii)}
+                            </div>
                             <div className="flex items-center" style={{ gap: 8 }}>
                               <MaskedValue value={pii.maskedValue} severity={PII_SEVERITY[pii.type]} />
                               <PiiTag type={pii.type} />
@@ -130,11 +134,6 @@ export default function FluxView({ onNavigate }: FluxViewProps): JSX.Element {
                                 <span style={{ fontSize: 9, color: '#4E5368', marginLeft: 'auto' }}>×{count}</span>
                               )}
                             </div>
-                            {pii.label && (
-                              <div style={{ fontSize: 10, fontWeight: 500, color: '#C8CAD8' }}>
-                                {pii.label}
-                              </div>
-                            )}
                             {pii.description && (
                               <div style={{ fontSize: 9, color: '#4E5368', lineHeight: 1.4 }}>
                                 {pii.description}

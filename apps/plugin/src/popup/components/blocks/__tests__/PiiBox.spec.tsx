@@ -52,6 +52,16 @@ describe('PiiBox — déduplication', () => {
     expect(screen.getAllByText('fb.1••••')).toHaveLength(2)
   })
 
+  it('ne fait qu’une ligne pour deux adresses d’une même entreprise', () => {
+    const google = { ...EMAIL, destinationName: 'Google Ads' }
+    render(<PiiBox detections={[
+      { ...google, destination: 'ad.doubleclick.net' },
+      { ...google, destination: 'cm.g.doubleclick.net' },
+    ]} />)
+    expect(screen.getAllByText('j••••@gmail.com')).toHaveLength(1)
+    expect(screen.getByText('×2')).toBeInTheDocument()
+  })
+
   it("affiche les entrées triées par nombre d'occurrences décroissant", () => {
     // EMAIL × 2, PHONE × 1 — EMAIL doit apparaître avant PHONE
     render(<PiiBox detections={[PHONE, EMAIL, { ...EMAIL }]} />)

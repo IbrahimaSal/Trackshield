@@ -13,6 +13,18 @@ const FACEBOOK_PIXEL: KnownTracker = {
   description: 'Signale à Facebook ce que vous faites ici pour vous montrer des publicités',
 }
 
+const OUTBRAIN: KnownTracker = {
+  displayName: 'Outbrain',
+  category: 'advertising',
+  description: 'Vous propose des articles sponsorisés choisis selon vos lectures',
+}
+
+const AMPLITUDE: KnownTracker = {
+  displayName: 'Amplitude',
+  category: 'analytics',
+  description: "Analyse la façon dont vous utilisez le site pour l'améliorer",
+}
+
 /**
  * Référentiel des trackers fréquents. La clé est un domaine (ses sous-domaines sont couverts),
  * suivi d'un chemin quand le domaine seul ne suffit pas à reconnaître le tracker.
@@ -116,10 +128,34 @@ export const KNOWN_TRACKERS: Record<string, KnownTracker> = {
     category: 'analytics',
     description: 'Analyse vos actions sur le site, clic par clic',
   },
-  'cdn.amplitude.com': {
-    displayName: 'Amplitude',
+  'amplitude.com': AMPLITUDE,
+  'cdn.amplitude.com': AMPLITUDE,
+  'ct.pinterest.com': {
+    displayName: 'Pinterest',
+    category: 'social',
+    description: 'Signale à Pinterest ce que vous faites ici pour vous montrer des publicités',
+  },
+  'chartbeat.net': {
+    displayName: 'Chartbeat',
     category: 'analytics',
-    description: "Analyse la façon dont vous utilisez le site pour l'améliorer",
+    description: 'Mesure en direct les articles que vous lisez, et combien de temps',
+  },
+  'outbrain.com': OUTBRAIN,
+  'outbrainimg.com': OUTBRAIN,
+  'amazon-adsystem.com': {
+    displayName: 'Amazon Ads',
+    category: 'advertising',
+    description: "Choisit les publicités d'Amazon selon votre navigation",
+  },
+  'doubleverify.com': {
+    displayName: 'DoubleVerify',
+    category: 'advertising',
+    description: 'Vérifie que les publicités sont bien vues, en observant votre navigateur',
+  },
+  'pixels.spotify.com': {
+    displayName: 'Spotify',
+    category: 'advertising',
+    description: 'Indique à Spotify que vous avez visité ce site',
   },
   'cdn.heapanalytics.com': {
     displayName: 'Heap Analytics',

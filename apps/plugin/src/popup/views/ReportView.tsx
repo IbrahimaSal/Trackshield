@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import type { ReportRequestDto, ReportResponse } from '@trackshield/shared-types'
+import type { PiiDetection, ReportPii, ReportRequestDto, ReportResponse } from '@trackshield/shared-types'
 import type { View } from '../App.js'
 import { useSessionStore, selectUniquePiis } from '../stores/session.store.js'
-import { PiiTag } from '../components/domain/PiiTag.js'
+import { PiiLine } from '../components/domain/PiiLine.js'
+import { piiName } from '../types/pii.js'
 import { TrackerRow } from '../components/domain/TrackerRow.js'
 import { SEVERITY_COLORS } from '../types/severity.js'
 
@@ -29,7 +30,14 @@ function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => HTML_ENTITIES[char] ?? char)
 }
 
-function buildHtml(report: ReportResponse): string {
+/** L'analyseur ne renvoie ni le nom de la donnée ni celui du destinataire : on les reprend de la page. */
+function toDetection(pii: ReportPii, detected: PiiDetection[]): PiiDetection {
+  const known = detected.find((d) =>
+    d.type === pii.type && d.maskedValue === pii.masked_value && d.destination === pii.destination)
+  return known ?? { type: pii.type, maskedValue: pii.masked_value, destination: pii.destination, timestamp: 0 }
+}
+
+function buildHtml(report: ReportResponse, detected: PiiDetection[]): string {
   const e = escapeHtml
   return `<!DOCTYPE html>
 <html lang="fr">
@@ -43,12 +51,16 @@ function buildHtml(report: ReportResponse): string {
 <h2>Trackers (${report.trackers.length})</h2>
 <ul>${report.trackers.map((t) => `<li>${e(t.company)} — ${e(t.category)} — ${e(t.domain)}</li>`).join('')}</ul>
 <h2>Données détectées (${report.piis.length})</h2>
-<ul>${report.piis.map((p) => `<li>${e(p.type)} : ${e(p.masked_value)} → ${e(p.destination)}</li>`).join('')}</ul>
+<ul>${report.piis.map((p) => {
+  const d = toDetection(p, detected)
+  const recipient = d.destinationName ? `${d.destinationName} (${d.destination})` : d.destination
+  return `<li>${e(piiName(d))} : ${e(d.maskedValue)} → ${e(recipient)}</li>`
+}).join('')}</ul>
 </body></html>`
 }
 
-function downloadHtml(report: ReportResponse): void {
-  const blob = new Blob([buildHtml(report)], { type: 'text/html' })
+function downloadHtml(report: ReportResponse, detected: PiiDetection[]): void {
+  const blob = new Blob([buildHtml(report, detected)], { type: 'text/html' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
@@ -168,10 +180,7 @@ export default function ReportView({ onNavigate }: ReportViewProps): JSX.Element
               <p className="text-[10px] font-semibold text-white/50 mb-1">DONNÉES TRANSMISES</p>
               <div className="flex flex-col gap-1">
                 {state.report.piis.map((p, i) => (
-                  <div key={i} className="flex items-center gap-2">
-                    <span className="font-mono text-[10px] text-white/70">{p.masked_value}</span>
-                    <PiiTag type={p.type} />
-                  </div>
+                  <PiiLine key={i} detection={toDetection(p, piis)} />
                 ))}
               </div>
             </div>
@@ -187,7 +196,7 @@ export default function ReportView({ onNavigate }: ReportViewProps): JSX.Element
           )}
 
           <button
-            onClick={() => downloadHtml(state.report)}
+            onClick={() => downloadHtml(state.report, piis)}
             className="mt-1 px-3 py-2 rounded bg-white/10 text-xs hover:bg-white/20"
           >
             Télécharger HTML

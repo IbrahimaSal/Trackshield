@@ -151,23 +151,17 @@ describe('FluxView — section PIIs', () => {
     expect(screen.queryByText(/aucun flux détecté/i)).not.toBeInTheDocument()
   })
 
-  it("n'affiche pas les PIIs de type ID_PUB", () => {
-    useSessionStore.setState({ piis: [PII_ID] })
+  it('affiche les identifiants avec ce qu’ils sont', () => {
+    useSessionStore.setState({ piis: [{ ...PII_ID, label: 'Identifiant visiteur Google Analytics' }] })
     render(<FluxView onNavigate={mockNavigate} />)
-    expect(screen.queryByText('ga-••••••••')).not.toBeInTheDocument()
+    expect(screen.getByText('ga-••••••••')).toBeInTheDocument()
+    expect(screen.getByText('Identifiant visiteur Google Analytics')).toBeInTheDocument()
   })
 
-  it("affiche le message vide quand seules des PIIs de type ID_PUB sont présentes", () => {
-    useSessionStore.setState({ piis: [PII_ID] })
+  it('n’affiche pas les données de navigation, qui ne permettent pas de reconnaître quelqu’un', () => {
+    useSessionStore.setState({ piis: [{ ...PII_ID, type: 'COMPORTEMENT' }] })
     render(<FluxView onNavigate={mockNavigate} />)
     expect(screen.getByText(/aucun flux détecté/i)).toBeInTheDocument()
-  })
-
-  it("affiche les PIIs EMAIL et TEL mais pas ID_PUB", () => {
-    useSessionStore.setState({ piis: [PII_EMAIL, PII_ID] })
-    render(<FluxView onNavigate={mockNavigate} />)
-    expect(screen.getByText('j••••@gmail.com')).toBeInTheDocument()
-    expect(screen.queryByText('ga-••••••••')).not.toBeInTheDocument()
   })
 
   it("affiche ×2 pour deux détections identiques vers la même destination", () => {

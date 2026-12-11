@@ -37,7 +37,7 @@ export function ScoreBlock({ result, trackerCount, piiCount }: ScoreBlockProps):
         </div>
         <div className="flex gap-1.5 flex-wrap">
           <Badge severity={trackerSeverity}>{trackerCount} tracker{trackerCount !== 1 ? 's' : ''}</Badge>
-          <Badge severity={piiSeverity}>{piiCount} PII exposée{piiCount !== 1 ? 's' : ''}</Badge>
+          <Badge severity={piiSeverity}>{piiCount} donnée{piiCount !== 1 ? 's' : ''} exposée{piiCount !== 1 ? 's' : ''}</Badge>
         </div>
       </div>
     </div>
