@@ -1,5 +1,6 @@
 import type { PiiDetection } from '@trackshield/shared-types'
 import { PiiLine } from '../domain/PiiLine.js'
+import { piiKey } from '../../stores/session.store.js'
 
 interface PiiBoxProps {
   detections: PiiDetection[]
@@ -13,7 +14,7 @@ interface GroupedPii {
 function deduplicatePiis(detections: PiiDetection[]): GroupedPii[] {
   const map = new Map<string, GroupedPii>()
   for (const pii of detections) {
-    const key = `${pii.maskedValue}|${pii.destination}`
+    const key = piiKey(pii)
     const existing = map.get(key)
     if (existing) {
       existing.count++

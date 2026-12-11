@@ -43,6 +43,15 @@ describe('PiiBox — déduplication', () => {
     expect(screen.getByText(/Facebook Pixel/)).toHaveAttribute('title', 'pixel.facebook.com')
   })
 
+  it('montre séparément deux données différentes qui se ressemblent une fois masquées', () => {
+    const cookie = { ...EMAIL, type: 'ID_PUB' as const, maskedValue: 'fb.1••••' }
+    render(<PiiBox detections={[
+      { ...cookie, label: 'Identifiant Facebook Pixel' },
+      { ...cookie, label: 'Identifiant de clic Facebook' },
+    ]} />)
+    expect(screen.getAllByText('fb.1••••')).toHaveLength(2)
+  })
+
   it("affiche les entrées triées par nombre d'occurrences décroissant", () => {
     // EMAIL × 2, PHONE × 1 — EMAIL doit apparaître avant PHONE
     render(<PiiBox detections={[PHONE, EMAIL, { ...EMAIL }]} />)

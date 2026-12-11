@@ -1,11 +1,19 @@
 import { create } from 'zustand'
 import type { TrackerMatch, PiiDetection, RgpdScore } from '@trackshield/shared-types'
 
-/** Déduplique les détections par type + maskedValue + destination. */
+/**
+ * Identité d'une détection. Le libellé distingue deux données qui se ressemblent une fois masquées,
+ * comme les cookies _fbp et _fbc.
+ */
+export function piiKey(pii: PiiDetection): string {
+  return `${pii.type}|${pii.label ?? ''}|${pii.maskedValue}|${pii.destination}`
+}
+
+/** Une seule détection par donnée et par destinataire. */
 export function selectUniquePiis(piis: PiiDetection[]): PiiDetection[] {
   const seen = new Map<string, PiiDetection>()
   for (const pii of piis) {
-    const key = `${pii.type}|${pii.maskedValue}|${pii.destination}`
+    const key = piiKey(pii)
     if (!seen.has(key)) seen.set(key, pii)
   }
   return Array.from(seen.values())
@@ -16,10 +24,12 @@ interface SessionState {
   trackers: TrackerMatch[]
   piis: PiiDetection[]
   score: RgpdScore | null
+  /** Les détections pour lesquelles la note a été calculée */
+  scoreFor: string | null
   setDomain: (domain: string) => void
   addTracker: (tracker: TrackerMatch) => void
   addPii: (pii: PiiDetection) => void
-  setScore: (score: RgpdScore | null) => void
+  setScore: (score: RgpdScore | null, scoreFor?: string) => void
   reset: () => void
   _syncFromStorage: (data: { trackers: TrackerMatch[]; piis: PiiDetection[]; domain: string | null }) => void
 }
@@ -29,11 +39,12 @@ export const useSessionStore = create<SessionState>((set) => ({
   trackers: [],
   piis: [],
   score: null,
+  scoreFor: null,
   setDomain: (domain) => set({ currentDomain: domain }),
   addTracker: (tracker) => set((s) => ({ trackers: [...s.trackers, tracker] })),
   addPii: (pii) => set((s) => ({ piis: [...s.piis, pii] })),
-  setScore: (score) => set({ score }),
-  reset: () => set({ trackers: [], piis: [], score: null, currentDomain: null }),
+  setScore: (score, scoreFor) => set({ score, scoreFor: scoreFor ?? null }),
+  reset: () => set({ trackers: [], piis: [], score: null, scoreFor: null, currentDomain: null }),
   _syncFromStorage: (data) => set({ trackers: data.trackers, piis: data.piis, currentDomain: data.domain }),
 }))
 

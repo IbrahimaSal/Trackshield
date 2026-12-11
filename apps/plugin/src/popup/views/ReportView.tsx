@@ -42,7 +42,7 @@ function buildHtml(report: ReportResponse): string {
 <h2>Recommandations</h2><ul>${report.recommendations.map((r) => `<li>${e(r)}</li>`).join('')}</ul>
 <h2>Trackers (${report.trackers.length})</h2>
 <ul>${report.trackers.map((t) => `<li>${e(t.company)} — ${e(t.category)} — ${e(t.domain)}</li>`).join('')}</ul>
-<h2>Données personnelles détectées (${report.piis.length})</h2>
+<h2>Données détectées (${report.piis.length})</h2>
 <ul>${report.piis.map((p) => `<li>${e(p.type)} : ${e(p.masked_value)} → ${e(p.destination)}</li>`).join('')}</ul>
 </body></html>`
 }

@@ -27,11 +27,12 @@ export default function PopupMain({ onNavigate }: PopupMainProps): JSX.Element {
   useEffect(() => {
     if (currentDomain === null) return undefined
     let cancelled = false
-    // L'ancienne note ne vaut plus pour ces détections
-    setScore(null)
+    const detections = `${currentDomain}|${trackerCount}|${piiTypes}`
+    // L'ancienne note ne vaut plus pour de nouvelles détections ; en revenant sur cet écran, on la garde
+    if (useSessionStore.getState().scoreFor !== detections) setScore(null)
     const types = piiTypes === '' ? [] : piiTypes.split(',') as PiiType[]
     void fetchScore({ trackerCount, piiTypes: types }).then((result) => {
-      if (!cancelled) setScore(result)
+      if (!cancelled) setScore(result, detections)
     })
     return () => { cancelled = true }
   }, [currentDomain, trackerCount, piiTypes, setScore])

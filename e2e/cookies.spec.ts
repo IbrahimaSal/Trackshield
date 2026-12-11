@@ -17,6 +17,8 @@ test.beforeAll(async () => {
     { name: '_fbp', value: COOKIE_VALUE, domain: '.facebook.com', path: '/', secure: true, sameSite: 'None' },
     // Cookie absent de la base : il ne doit rien produire
     { name: 'panier', value: 'article-42', domain: '.facebook.com', path: '/', secure: true, sameSite: 'None' },
+    // Nom d'une propriété JavaScript : pris pour un cookie connu, il empêchait le calcul de la note
+    { name: 'constructor', value: '1', domain: '.facebook.com', path: '/', secure: true, sameSite: 'None' },
   ])
 })
 

@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen } from '@testing-library/react'
 import { useSessionStore } from '../../stores/session.store.js'
 import PopupMain from '../PopupMain.js'
 // Le test de l'analyseur (test_score_route.py) lit le même fichier
@@ -88,6 +88,17 @@ describe('PopupMain : score RGPD', () => {
     act(() => useSessionStore.setState({ trackers: [TRACKER, { ...TRACKER, domain: 'autre.example' }] }))
 
     expect(screen.getByText('Score RGPD : non calculé')).toBeInTheDocument()
+  })
+
+  it('garde la note quand on revient sur cet écran sans nouvelle détection', async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(GRADE_D).mockReturnValue(new Promise(() => {}))
+    renderWithAnalyzer(fetchMock)
+    expect(await screen.findByText('Score RGPD : D')).toBeInTheDocument()
+    cleanup()
+
+    render(<PopupMain onNavigate={mockNavigate} />)
+
+    expect(screen.getByText('Score RGPD : D')).toBeInTheDocument()
   })
 
   it("abandonne la demande après 5 secondes sans réponse de l'analyseur", async () => {

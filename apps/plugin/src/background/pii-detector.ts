@@ -129,7 +129,8 @@ export class PiiDetector {
       if (eqIdx === -1) continue
       const name = pair.slice(0, eqIdx).trim()
       const value = pair.slice(eqIdx + 1).trim()
-      const entry = KNOWN_COOKIES[name]
+      // hasOwn : un cookie nommé « constructor » n'est pas un cookie connu
+      const entry = Object.hasOwn(KNOWN_COOKIES, name) ? KNOWN_COOKIES[name] : undefined
       if (!entry) continue
 
       detections.push({

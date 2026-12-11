@@ -187,6 +187,8 @@ describe('ReportView', () => {
     expect(html).toContain('www.google-analytics.com')
     expect(html).toContain('je••••@example.com')
     expect(html).not.toContain('undefined')
+    // La liste contient aussi des détails anodins : elle ne les présente pas comme des données personnelles
+    expect(html).toContain('Données détectées (1)')
   })
 
   it("écrit les valeurs comme du texte dans le HTML téléchargé, sans cacher la suite", async () => {

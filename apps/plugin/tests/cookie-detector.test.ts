@@ -107,6 +107,13 @@ describe('PiiDetector.scanHeaders — cookies inconnus', () => {
     expect(results).toHaveLength(0)
   })
 
+  it.each(['constructor', 'toString', '__proto__', 'hasOwnProperty'])(
+    'ignore un cookie nommé comme une propriété d’objet (%s)',
+    (name) => {
+      expect(detector.scanHeaders(headers(`${name}=1`), DEST)).toHaveLength(0)
+    },
+  )
+
   it("ne génère pas de détection si aucun header Cookie", () => {
     const results = detector.scanHeaders([{ name: 'Content-Type', value: 'application/json' }], DEST)
     expect(results).toHaveLength(0)

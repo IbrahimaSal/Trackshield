@@ -6,7 +6,7 @@ import { CompanyAvatar } from '../components/primitives/CompanyAvatar.js'
 import { Badge } from '../components/primitives/Badge.js'
 import { PiiTag } from '../components/domain/PiiTag.js'
 import { MaskedValue } from '../components/primitives/MaskedValue.js'
-import { useSessionStore } from '../stores/session.store.js'
+import { useSessionStore, piiKey } from '../stores/session.store.js'
 import { PII_SEVERITY } from '../types/pii.js'
 import { CATEGORY_COLOR, CATEGORY_SEVERITY } from '../types/tracker-category.js'
 import { CATEGORY_LABEL } from '../../shared/tracker-category.js'
@@ -25,11 +25,12 @@ function groupByDestination(piis: PiiDetection[]): Map<string, GroupedEntry[]> {
   for (const pii of piis) {
     if (!byDest.has(pii.destination)) byDest.set(pii.destination, new Map())
     const destMap = byDest.get(pii.destination)!
-    const existing = destMap.get(pii.maskedValue)
+    const key = piiKey(pii)
+    const existing = destMap.get(key)
     if (existing) {
       existing.count++
     } else {
-      destMap.set(pii.maskedValue, { pii, count: 1 })
+      destMap.set(key, { pii, count: 1 })
     }
   }
   const result = new Map<string, GroupedEntry[]>()
