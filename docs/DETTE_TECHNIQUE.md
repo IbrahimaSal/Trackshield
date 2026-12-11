@@ -21,5 +21,7 @@
 |---|---|---|
 | D'autres fonctions non branchées | L'audit repose sur le code et les tests, pas sur un essai dans Chrome | Charger `apps/plugin/dist` et naviguer sur un site d'actualité |
 | Détections perdues quand le service worker s'arrête | L'état par onglet est gardé en mémoire (`badge-manager.ts`) et Chrome arrête les service workers inactifs | Laisser un onglet inactif quelques minutes, puis ouvrir le popup |
+| Popup figé sur un onglet resté longtemps ouvert | `badge-manager.ts` ajoute chaque détection sans dédoublonner et réécrit tout dans `chrome.storage.local`, dont la taille est limitée | Laisser ouvert un site très bavard, puis surveiller les erreurs du service worker et le popup |
+| Identifiants stockés oubliés après une navigation interne | `index.ts` vide les valeurs de l'onglet au statut `loading`, et le content script ne les envoie qu'au chargement de la page | Sur un site à page unique, cliquer un lien interne et vérifier que l'identifiant est encore détecté |
 
 Une entrée est résolue quand le constat n'est plus vrai, vérifié dans le code.

@@ -83,6 +83,9 @@ La user story US-02 des spécifications. BUG-012 est traité par BUG-013 et TS-0
 | [BUG-007](BUG-007.md) | Cookies et destinations ignorés dans le score | — | P2 | À corriger |
 | [BUG-008](BUG-008.md) | La synchronisation n'envoie pas de jeton | — | P2 | À corriger |
 | [BUG-022](BUG-022.md) | Intercom n'est pas détecté comme tracker | - | P2 | À corriger |
+| [BUG-032](BUG-032.md) | Le popup et le rapport ne comptent pas les données de la même façon | - | P2 | À corriger |
+| [BUG-033](BUG-033.md) | La limite d'inscription se contourne par POST /api/users | - | P2 | À corriger |
+| [BUG-034](BUG-034.md) | Derrière un proxy, tous les utilisateurs partageraient la même limite de connexion | - | P2 | À corriger |
 
 ## v2.0 : détections avancées
 
