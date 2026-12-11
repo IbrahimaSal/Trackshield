@@ -11,9 +11,9 @@ avec leur explication et un score RGPD (voir [FREE-002](FREE-002.md)). Hors vers
 | ID | Titre | Checklist | Priorité | Statut |
 |---|---|---|---|---|
 | [BUG-006](BUG-006.md) | La CI échoue sur GitHub | — | P1 | À corriger |
-| [BUG-002](BUG-002.md) | API — Auth controller manquant (pas de POST /auth/login) | — | P1 | À corriger |
 | [FREE-003](FREE-003.md) | Dépôt — README public, captures d'écran et licence | — | P1 | À faire |
 | [FREE-002](FREE-002.md) | Jalon v0 — clôturer les 4 tickets restants et figer un périmètre démontrable | — | P0 | À faire |
+| [BUG-002](BUG-002.md) | API — Auth controller manquant (pas de POST /auth/login) | — | P1 | Corrigé |
 | [TS-025](TS-025.md) | Plugin — Enrichir les détections PII avec un contexte lisible | — | P1 | Fait |
 | [TS-022](TS-022.md) | Plugin — Détection cookies tiers dans headers réseau | — | P1 | Fait |
 | [BUG-019](BUG-019.md) | La note baisse pour des détails anodins comme utm_source | - | P1 | Corrigé |

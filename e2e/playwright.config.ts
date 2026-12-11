@@ -7,6 +7,8 @@ const python = existsSync(venvPython) ? venvPython : 'python3'
 
 export default defineConfig({
   testDir: __dirname,
+  // Les tests de l'API ont leur propre configuration (api.config.ts) : ils demandent une base de données
+  testIgnore: 'api/**',
   outputDir: resolve(__dirname, '../test-results'),
   workers: 1,
   reporter: 'list',

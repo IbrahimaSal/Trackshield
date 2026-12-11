@@ -17,7 +17,8 @@
     "db:generate": "pnpm --filter @trackshield/api exec prisma generate",
     "install:hooks": "./scripts/install-hooks.sh",
     "lists:compile": "pnpm --filter tracker-lists compile",
-    "test:e2e": "turbo build --filter=@trackshield/plugin && playwright test --config e2e/playwright.config.ts"
+    "test:e2e": "turbo build --filter=@trackshield/plugin && playwright test --config e2e/playwright.config.ts",
+    "test:e2e:api": "pnpm db:generate && turbo build --filter=@trackshield/api && playwright test --config e2e/api.config.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

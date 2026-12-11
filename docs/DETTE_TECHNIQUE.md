@@ -11,6 +11,7 @@
 | DT-003 | Deux fichiers `V1__init_schema.sql` différents | `flyway/sql/` et `apps/api/flyway/sql/` | Risque de modifier le mauvais | Supprimer `apps/api/flyway/` après vérification | Faible | Ouvert |
 | DT-004 | Dépendance inutilisée | `eventemitter2` dans `apps/api/package.json`, jamais importée | Dépendance à maintenir pour rien | La retirer | Faible | Ouvert |
 | DT-005 | Schéma de stockage jamais utilisé | `apps/plugin/src/storage/schemas.ts` n'est importé nulle part et recopie les types partagés | À tenir à jour à la main sans que rien ne le vérifie | Le retirer, ou l'utiliser à la lecture du stockage | Faible | Ouvert |
+| DT-006 | Secret JWT de repli | `apps/api/src/auth/jwt-secret.ts` utilise `changeme` si `JWT_SECRET` est absent | Un déploiement sans la variable accepterait des jetons forgés par n'importe qui | Refuser de démarrer sans `JWT_SECRET` hors développement | Haute | Ouvert |
 
 ## À investiguer
 
