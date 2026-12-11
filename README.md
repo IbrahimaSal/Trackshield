@@ -3,14 +3,14 @@
 **Un témoin transparent de votre navigation.** Cette extension Chrome montre, pour chaque site visité, qui vous suit,
 quelles données personnelles partent vers qui, et donne au site une note RGPD de A à F.
 
-<img src="docs/screenshots/popup.png" width="340" alt="Popup Trackshield : note C, une adresse e-mail et un numéro de téléphone masqués envoyés à Facebook Pixel">
+<img src="docs/screenshots/popup.png" width="340" alt="Popup Trackshield : note C, une adresse e-mail et un numéro de téléphone masqués envoyés à Facebook Pixel, un identifiant envoyé à Criteo">
 
-Ici, une boutique (fictive) envoie à Facebook l'adresse e-mail et le numéro de téléphone d'une cliente. Les valeurs
-sont toujours masquées : en clair, elles ne quittent jamais l'extension.
+Ici, une boutique (fictive) envoie à Facebook l'adresse e-mail et le numéro de téléphone d'une cliente, et à Criteo
+un numéro qui la suit. Les valeurs sont toujours masquées : en clair, elles ne quittent jamais l'extension.
 
 | Qui reçoit quoi, et pourquoi | Le rapport d'audit |
 |---|---|
-| <img src="docs/screenshots/flux.png" width="340" alt="Vue des flux : chaque tracker avec son nom, sa catégorie et son rôle"> | <img src="docs/screenshots/rapport.png" width="340" alt="Rapport d'audit : note C, 74 sur 100, recommandations"> |
+| <img src="docs/screenshots/flux.png" width="340" alt="Vue des flux : les données transmises, puis chaque tracker avec son nom, sa catégorie et son rôle"> | <img src="docs/screenshots/rapport.png" width="340" alt="Rapport d'audit : note C, 70 sur 100, recommandations et données transmises"> |
 
 ## Architecture
 
@@ -106,23 +106,21 @@ Version 0.1, fonctionnelle en local.
 - Trackers détectés, les plus courants nommés en clair avec leur catégorie et leur rôle.
 - E-mail, téléphone, localisation et identifiants publicitaires détectés et masqués.
 - Chaque donnée est nommée en français, rangée selon qui la reçoit, et détaillée au clic.
-- Note RGPD, identique dans le popup et dans le rapport téléchargeable.
-- Notification quand une donnée part.
+- Note RGPD et nombre de données identiques dans le popup et dans le rapport téléchargeable.
+- Notification quand l'e-mail, le téléphone ou la position part vers une autre entreprise que le site visité.
 - API : inscription et connexion.
 
 **Limites connues**
 
-- Le site visité est parfois compté comme tracker ([BUG-023](tickets/BUG-023.md)).
+- Les données envoyées par un formulaire ne sont pas détectées ([BUG-037](tickets/BUG-037.md)).
 - Les données envoyées au site visité lui-même font baisser sa note ([BUG-020](tickets/BUG-020.md)).
+- Le site visité est parfois compté comme tracker ([BUG-023](tickets/BUG-023.md)).
 - Certaines chaînes aléatoires sont prises pour des adresses e-mail ([BUG-027](tickets/BUG-027.md)).
-- Les notifications sont trop nombreuses sur un site chargé en publicité ([BUG-013](tickets/BUG-013.md)).
-- Une date gardée par un site peut être prise pour un identifiant publicitaire ([BUG-031](tickets/BUG-031.md)).
-- Le popup et le rapport donnent la même note, mais pas le même nombre de données ([BUG-032](tickets/BUG-032.md)).
+- Les paramètres `utm` sont comptés parmi les données exposées, sans peser sur la note
+  ([BUG-024](tickets/BUG-024.md)).
+- La position s'affiche « lat=•••• » ([BUG-036](tickets/BUG-036.md)).
 - Les écrans Alertes ([TS-028](tickets/TS-028.md)), Trackers live et Paramètres ([BUG-014](tickets/BUG-014.md)) ne sont
   pas encore accessibles.
-- Sur un site chargé en publicité, les données et les trackers nommés sont noyés dans la liste
-  ([BUG-035](tickets/BUG-035.md)).
-- Chrome peut afficher un bouton « Erreurs » sur l'extension, sans effet sur le popup ([BUG-030](tickets/BUG-030.md)).
 - Les cookies et le pays des serveurs ne pèsent pas encore dans la note ([BUG-007](tickets/BUG-007.md)).
 - La synchronisation vers l'API ne fonctionne pas encore ([BUG-008](tickets/BUG-008.md)).
 
@@ -134,8 +132,8 @@ Version 0.1, fonctionnelle en local.
 
 ## En chiffres
 
-- 68 tickets suivis dans [`tickets/`](tickets/INDEX.md).
-- 42 fichiers de tests, dont 10 de bout en bout.
+- 73 tickets suivis dans [`tickets/`](tickets/INDEX.md).
+- 44 fichiers de tests, dont 10 de bout en bout.
 - TypeScript en mode strict et `mypy --strict`, vérifiés en CI.
 
 ## Licence

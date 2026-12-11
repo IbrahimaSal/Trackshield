@@ -46,7 +46,8 @@ de ton à reprendre.
 ## Actions
 
 - [x] Écrire `README.md` à la racine selon le plan ci-dessus
-- [ ] Produire 3 captures : vue Flux avec des trackers nommés, vue Alertes, vue Rapport avec le score RGPD
+- [x] Produire 3 captures : vue Flux avec des trackers nommés, vue Alertes, vue Rapport avec le score RGPD
+      (l'écran principal remplace la vue Alertes, inaccessible avant [TS-028](TS-028.md))
 - [x] Les stocker dans `docs/screenshots/` et les référencer en chemins relatifs
 - [x] Ajouter une licence (MIT) et l'en-tête correspondant
 - [x] Vérifier qu'aucune capture ne contient de donnée personnelle réelle : utiliser un compte de test
@@ -69,11 +70,7 @@ illustrent l'état d'avant la v0.
 
 ## Avancement (2026-12-11)
 
-README, licence MIT et captures faits ; toutes les commandes rejouées depuis un clone neuf. Le dépôt est déjà public.
+README, licence MIT et captures à jour ; le dépôt est déjà public. Les captures ont été refaites après BUG-035, sur une
+boutique fictive avec des données inventées.
 
-Restent :
-
-- **pousser**, pour que le README et la licence soient visibles sur GitHub ;
-- refaire les captures, qui montrent le popup d'avant BUG-028 ;
-- la capture de l'**écran Alertes**, inaccessible tant que [TS-028](TS-028.md) n'est pas fait. L'écran principal la
-  remplace dans le README.
+Reste à **pousser sur `main`**, pour que le README et la licence soient visibles sur GitHub.
