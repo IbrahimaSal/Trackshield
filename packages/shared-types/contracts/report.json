@@ -8,6 +8,7 @@
     "piis": [
       { "type": "EMAIL", "masked_value": "je••••@example.com", "destination": "www.google-analytics.com" }
     ],
+    "data_count": 1,
     "cookie_count": 0,
     "non_eu_destination_ratio": 0
   },

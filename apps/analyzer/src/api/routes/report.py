@@ -30,6 +30,7 @@ async def generate_report_route(req: ReportRequest) -> ReportResponse:
         url=req.url,
         trackers=trackers,
         piis=piis,
+        data_count=req.data_count,
         cookie_count=req.cookie_count,
         non_eu_destination_ratio=req.non_eu_destination_ratio,
     )

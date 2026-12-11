@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { PII_SEVERITY, piiName } from '../../types/pii.js'
-import type { PiiLineData } from '../../types/pii-lines.js'
+import { recipientDetail, type PiiLineData } from '../../types/pii-lines.js'
 import { MaskedValue } from '../primitives/MaskedValue.js'
 
 interface PiiLineProps {
@@ -54,8 +54,8 @@ export function PiiLine({ line: { pii, count, recipients, variant }, ownSite }: 
           )}
           <p className="mt-1 text-white/50">{ownSite ? 'Collecté par ce site :' : 'Envoyé à :'}</p>
           <ul aria-label="Destinataires" className="break-all text-white/50">
-            {recipients.map(({ name, addresses }) => (
-              <li key={name}>{addresses.join() === name ? name : `${name} (${addresses.join(', ')})`}</li>
+            {recipients.map((recipient) => (
+              <li key={recipient.name}>{recipientDetail(recipient)}</li>
             ))}
           </ul>
         </div>

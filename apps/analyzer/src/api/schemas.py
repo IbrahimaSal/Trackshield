@@ -48,6 +48,7 @@ class ReportRequest(BaseModel):
     url: str
     trackers: list[TrackerMatchSchema] = []
     piis: list[PiiMatchSchema] = []
+    data_count: int
     cookie_count: int = 0
     non_eu_destination_ratio: float = 0.0
 

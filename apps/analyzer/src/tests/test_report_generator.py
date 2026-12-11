@@ -1,5 +1,6 @@
 import pytest
 from src.domain.report_generator import generate_report, AuditReport
+from src.domain.rgpd_scorer import compute_score
 from src.domain.models import PiiMatch, PiiType, TrackerMatch, TrackerCategory
 
 
@@ -15,6 +16,7 @@ class TestGenerateReport:
             url="https://example.com",
             trackers=[TRACKER_GOOGLE],
             piis=[],
+            data_count=0,
             cookie_count=2,
             non_eu_destination_ratio=0.0,
         )
@@ -26,6 +28,7 @@ class TestGenerateReport:
             url="https://example.com",
             trackers=[TRACKER_GOOGLE, TRACKER_FB],
             piis=[],
+            data_count=0,
             cookie_count=0,
             non_eu_destination_ratio=0.0,
         )
@@ -37,6 +40,7 @@ class TestGenerateReport:
             url="https://example.com",
             trackers=[],
             piis=[PII_EMAIL, PII_PHONE],
+            data_count=2,
             cookie_count=0,
             non_eu_destination_ratio=0.0,
         )
@@ -49,6 +53,7 @@ class TestGenerateReport:
             url="https://example.com",
             trackers=[TRACKER_GOOGLE, TRACKER_FB],
             piis=[],
+            data_count=0,
             cookie_count=0,
             non_eu_destination_ratio=0.0,
         )
@@ -59,6 +64,7 @@ class TestGenerateReport:
             url="https://example.com",
             trackers=[],
             piis=[PII_EMAIL],
+            data_count=1,
             cookie_count=0,
             non_eu_destination_ratio=0.0,
         )
@@ -69,6 +75,7 @@ class TestGenerateReport:
             url="https://example.com",
             trackers=[TRACKER_GOOGLE],
             piis=[],
+            data_count=0,
             cookie_count=0,
             non_eu_destination_ratio=0.0,
         )
@@ -79,21 +86,37 @@ class TestGenerateReport:
             url="https://example.com",
             trackers=[],
             piis=[],
+            data_count=0,
             cookie_count=0,
             non_eu_destination_ratio=0.0,
         )
         assert report.score >= 90.0
         assert report.grade == "A"
 
+    def test_le_rapport_annonce_le_nombre_de_donnees_du_popup_sans_changer_la_note(self) -> None:
+        # Une même donnée envoyée à trois destinataires : le popup n'affiche qu'une ligne
+        sends = [
+            PiiMatch(type=PiiType.ID_PUB, masked_value="abcd••••", destination=destination)
+            for destination in ("a.example", "b.example", "c.example")
+        ]
+
+        report = generate_report(
+            url="boutique.fr", trackers=[], piis=sends, data_count=1, cookie_count=0, non_eu_destination_ratio=0.0,
+        )
+
+        assert "1 donnée(s) exposée(s)" in report.summary
+        assert not any("3" in recommendation for recommendation in report.recommendations)
+        assert report.score == compute_score(0, 3, 0, 0.0).score
+
     def test_le_rapport_applique_la_meme_regle_que_le_score(self) -> None:
         utm = PiiMatch(type=PiiType.COMPORTEMENT, masked_value="news••••", destination="boutique.fr")
 
         report = generate_report(
-            url="boutique.fr", trackers=[], piis=[utm], cookie_count=0, non_eu_destination_ratio=0.0,
+            url="boutique.fr", trackers=[], piis=[utm], data_count=1, cookie_count=0, non_eu_destination_ratio=0.0,
         )
 
         assert report.grade == "A"
-        assert "0 donnée(s) personnelle(s)" in report.summary
+        assert "1 donnée(s) exposée(s)" in report.summary
         assert report.recommendations == []
         assert report.piis == [utm]
 
@@ -102,6 +125,7 @@ class TestGenerateReport:
             url="https://target.com",
             trackers=[],
             piis=[],
+            data_count=0,
             cookie_count=0,
             non_eu_destination_ratio=0.0,
         )
@@ -112,6 +136,7 @@ class TestGenerateReport:
             url="https://example.com",
             trackers=[TRACKER_GOOGLE],
             piis=[PII_EMAIL],
+            data_count=1,
             cookie_count=1,
             non_eu_destination_ratio=0.5,
         )

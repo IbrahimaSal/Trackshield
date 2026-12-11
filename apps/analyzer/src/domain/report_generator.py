@@ -17,14 +17,14 @@ class AuditReport:
 def _generate_summary(
     url: str,
     tracker_count: int,
-    pii_count: int,
+    data_count: int,
     cookie_count: int,
     grade: str,
     score: float,
 ) -> str:
     return (
         f"Audit RGPD de {url} : score {score:.1f}/100 (grade {grade}). "
-        f"{tracker_count} tracker(s) détecté(s), {pii_count} donnée(s) personnelle(s) exposée(s), "
+        f"{tracker_count} tracker(s) détecté(s), {data_count} donnée(s) exposée(s), "
         f"{cookie_count} cookie(s) comptabilisé(s)."
     )
 
@@ -45,7 +45,7 @@ def _generate_recommendations(
 
     if pii_count > 0:
         recs.append(
-            f"{pii_count} donnée(s) personnelle(s) transmise(s) à des tiers. "
+            "Des données personnelles sont transmises à des tiers. "
             "Auditez les formulaires et paramètres d'URL pour éviter la fuite de données."
         )
 
@@ -67,9 +67,11 @@ def generate_report(
     url: str,
     trackers: list[TrackerMatch],
     piis: list[PiiMatch],
+    data_count: int,
     cookie_count: int,
     non_eu_destination_ratio: float,
 ) -> AuditReport:
+    """`piis` liste les envois et sert à la note ; `data_count` est le nombre de données annoncé au lecteur."""
     pii_count = count_scored_piis(pii.type for pii in piis)
 
     rgpd_score = compute_score(
@@ -82,7 +84,7 @@ def generate_report(
     summary = _generate_summary(
         url=url,
         tracker_count=len(trackers),
-        pii_count=pii_count,
+        data_count=data_count,
         cookie_count=cookie_count,
         grade=rgpd_score.grade,
         score=rgpd_score.score,

@@ -1,6 +1,7 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { useSessionStore } from '../../stores/session.store.js'
 import ReportView from '../ReportView.js'
+import PopupMain from '../PopupMain.js'
 // Le test de l'analyseur (test_report_contract.py) lit le même fichier : ne pas redéfinir ces formes ici
 import contract from '../../../../../../packages/shared-types/contracts/report.json'
 
@@ -254,6 +255,39 @@ describe('ReportView : les mêmes données que le popup', () => {
 
     expect(screen.getByText('Identifiant Facebook Pixel')).toBeInTheDocument()
     expect(screen.getByText('Identifiant de clic Facebook')).toBeInTheDocument()
+  })
+
+  it('annonce le même nombre de données et calcule la même note que le popup', async () => {
+    const code = { type: 'ID_PUB' as const, maskedValue: 'abcd••••', valueId: 1, timestamp: 1 }
+    useSessionStore.setState({
+      currentDomain: 'example.com',
+      piis: [
+        // Un même code envoyé à 13 entreprises reste une seule donnée
+        ...Array.from({ length: 13 }, (_, i) => ({ ...code, destination: `regie${i}.example` })),
+        { type: 'EMAIL', maskedValue: 'je••••@example.com', destination: 'example.com', timestamp: 1 },
+      ],
+    })
+    /** Ce que le popup ou le rapport a demandé à l'analyseur. */
+    const sentTo = (route: string): Record<string, unknown> | undefined => {
+      const call = vi.mocked(fetch).mock.calls.find(([url]) => String(url).endsWith(route))
+      return call && JSON.parse(call[1]?.body as string) as Record<string, unknown>
+    }
+    vi.mocked(fetch).mockResolvedValue({ ok: false } as Response)
+    const popup = render(<PopupMain onNavigate={mockNavigate} />)
+    expect(popup.getByText('2 données exposées')).toBeInTheDocument()
+    await vi.waitFor(() => expect(sentTo('/score')).toBeDefined())
+    popup.unmount()
+
+    await generateEchoedReport()
+    fireEvent.click(screen.getByRole('button', { name: /télécharger/i }))
+
+    const html = await readBlob(vi.mocked(URL.createObjectURL).mock.calls[0]![0] as Blob)
+    expect(sentTo('/report')?.data_count).toBe(2)
+    expect(html).toContain('Données détectées (2)')
+    expect(new DOMParser().parseFromString(html, 'text/html').querySelectorAll('li[data-line]')).toHaveLength(2)
+    // La note compte les envois : les deux demandes en transmettent autant
+    const reported = sentTo('/report')?.piis as Array<{ type: string }>
+    expect(reported.map((p) => p.type)).toEqual(sentTo('/score')?.pii_types)
   })
 
   it('liste toutes les adresses qui ont reçu une donnée, à l’écran et dans le fichier', async () => {

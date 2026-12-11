@@ -80,6 +80,16 @@ function toLines(detections: PiiDetection[], ownSite: boolean, numbers: Map<stri
   })).sort((a, b) => b.count - a.count)
 }
 
+/** « Google Ads (ad.doubleclick.net) », ou l'adresse seule quand c'est son seul nom. */
+export function recipientDetail({ name, addresses }: Recipient): string {
+  return addresses.join() === name ? name : `${name} (${addresses.join(', ')})`
+}
+
+/** Le nombre de données annoncé partout : une par ligne affichée. */
+export function countData(detections: PiiDetection[], siteDomain: string | null): number {
+  return groupPiis(detections, siteDomain).reduce((total, group) => total + group.lines.length, 0)
+}
+
 /** Une ligne par donnée, rangée selon qu'elle reste chez le site visité ou part ailleurs. */
 export function groupPiis(detections: PiiDetection[], siteDomain: string | null): PiiGroup[] {
   const isOwnSite = (pii: PiiDetection): boolean => siteDomain !== null && isSameSite(pii.destination, siteDomain)

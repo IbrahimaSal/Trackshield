@@ -274,6 +274,9 @@ Chaque site visité reçoit un score RGPD calculé automatiquement, exprimé en 
 4. Résumé en langage naturel généré automatiquement par FastAPI
 5. Recommandations contextuelles (3 niveaux : action immédiate, conseil, info)
 
+Le popup, le résumé du rapport et le fichier téléchargé annoncent le même nombre de données : une même donnée ne
+compte qu'une fois, quel que soit le nombre de ses destinataires. La note, elle, tient compte de chaque destinataire.
+
 **Exemple de résumé automatique**
 
 > *Lors de votre visite sur siteauhasard.com, votre numéro de téléphone et votre email ont été transmis à 3 entreprises situées aux États-Unis : Facebook, Google et DoubleClick. 14 trackers publicitaires ont été détectés. Score RGPD : D.*

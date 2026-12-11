@@ -17,6 +17,8 @@ export interface ReportRequestDto {
   url: string
   trackers: ReportTracker[]
   piis: ReportPii[]
+  /** Nombre de données que montre le popup, repris dans les textes. La note, elle, compte les envois (piis) */
+  data_count: number
   cookie_count: number
   non_eu_destination_ratio: number
 }
