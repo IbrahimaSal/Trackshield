@@ -45,24 +45,34 @@ de ton à reprendre.
 
 ## Actions
 
-- [ ] Écrire `README.md` à la racine selon le plan ci-dessus
+- [x] Écrire `README.md` à la racine selon le plan ci-dessus
 - [ ] Produire 3 captures : vue Flux avec des trackers nommés, vue Alertes, vue Rapport avec le score RGPD
-- [ ] Les stocker dans `docs/screenshots/` et les référencer en chemins relatifs
-- [ ] Ajouter une licence (MIT) et l'en-tête correspondant
-- [ ] Vérifier qu'aucune capture ne contient de donnée personnelle réelle : utiliser un compte de test
+- [x] Les stocker dans `docs/screenshots/` et les référencer en chemins relatifs
+- [x] Ajouter une licence (MIT) et l'en-tête correspondant
+- [x] Vérifier qu'aucune capture ne contient de donnée personnelle réelle : utiliser un compte de test
       et masquer les valeurs comme le fait déjà le produit
-- [ ] Basculer le dépôt en public
+- [x] Basculer le dépôt en public
 
 ## Critères d'acceptation
 
-- [ ] Le README affiche une capture dans les 30 premières lignes
-- [ ] Un lecteur qui ne connaît pas le projet sait en trois minutes ce que fait le produit, avec quoi
+- [x] Le README affiche une capture dans les 30 premières lignes
+- [x] Un lecteur qui ne connaît pas le projet sait en trois minutes ce que fait le produit, avec quoi
       c'est construit, et ce qui n'est pas terminé
-- [ ] Les commandes de lancement local ont été rejouées depuis un clone neuf
-- [ ] Aucune donnée personnelle réelle dans les captures
+- [x] Les commandes de lancement local ont été rejouées depuis un clone neuf
+- [x] Aucune donnée personnelle réelle dans les captures
 - [ ] Le dépôt est public et la licence est présente
 
 ## Dépend de
 
 [FREE-002](FREE-002.md) — les captures doivent montrer les trackers nommés de TS-026, sinon elles
 illustrent l'état d'avant la v0.
+
+## Avancement (2026-12-11)
+
+README, licence MIT et captures faits ; toutes les commandes rejouées depuis un clone neuf. Le dépôt est déjà public.
+
+Restent :
+
+- **pousser**, pour que le README et la licence soient visibles sur GitHub ;
+- la capture de l'**écran Alertes**, inaccessible tant que [TS-028](TS-028.md) n'est pas fait. L'écran principal la
+  remplace dans le README.
