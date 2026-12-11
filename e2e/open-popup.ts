@@ -34,7 +34,7 @@ export async function openPopup(context: BrowserContext, worker: Worker, visited
   await popup.goto(`chrome-extension://${new URL(worker.url()).host}/src/popup/popup.html`)
 
   // Ouvert dans un onglet, le popup écrase l'état de la page visitée : on attend, puis on le restaure
-  await expect.poll(async () => (await readTabState(worker))?.domain).not.toBe('localhost')
+  await expect.poll(async () => (await readTabState(worker))?.domain).not.toBe(visited?.domain)
   await worker.evaluate((tabState) => chrome.storage.local.set({ tabState }), visited)
   return popup
 }

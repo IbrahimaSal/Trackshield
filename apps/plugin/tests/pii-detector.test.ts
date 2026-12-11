@@ -178,3 +178,23 @@ describe('PiiDetector — SHOULD_NOT_DETECT (faux positifs)', () => {
     expect(results.filter((r) => r.type === 'TEL')).toHaveLength(0)
   })
 })
+
+describe('PiiDetector : identité des valeurs', () => {
+  const cookie = (value: string) =>
+    new PiiDetector().scanHeaders([{ name: 'Cookie', value: `_ga=${value}` }], 'a.example')[0]!
+
+  it('distingue deux valeurs qui se ressemblent une fois masquées', () => {
+    const first = cookie('GA1.2.111111111.1700000000')
+    const second = cookie('GA1.2.222222222.1700000000')
+
+    expect(first.maskedValue).toBe(second.maskedValue)
+    expect(first.valueId).not.toBe(second.valueId)
+  })
+
+  it('reconnaît la même valeur dans un cookie et dans une adresse', () => {
+    const fromCookie = cookie('GA1.2.333333333.1700000000')
+    const [fromUrl] = new PiiDetector().scan('https://b.example/c?_fbp=GA1.2.333333333.1700000000')
+
+    expect(fromUrl!.valueId).toBe(fromCookie.valueId)
+  })
+})

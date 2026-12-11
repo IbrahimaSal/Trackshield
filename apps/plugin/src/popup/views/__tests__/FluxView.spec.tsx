@@ -241,3 +241,12 @@ describe('FluxView — navigation', () => {
     expect(mockNavigate).toHaveBeenCalledWith('main')
   })
 })
+
+describe('FluxView : titre de la liste des entreprises', () => {
+  it('dit ce que ces entreprises apprennent', () => {
+    useSessionStore.setState({ trackers: [TRACKER], piis: [] })
+    render(<FluxView onNavigate={mockNavigate} />)
+
+    expect(screen.getByText('Ces entreprises savent que vous êtes ici')).toBeInTheDocument()
+  })
+})

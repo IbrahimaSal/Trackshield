@@ -61,7 +61,7 @@ export default function FluxView({ onNavigate }: FluxViewProps): JSX.Element {
             {trackers.length > 0 && (
               <>
                 <div style={{ fontSize: 10, fontWeight: 600, color: '#4E5368', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: 8 }}>
-                  Navigation transmise à
+                  Ces entreprises savent que vous êtes ici
                 </div>
                 <div style={{ marginBottom: piis.length > 0 ? 14 : 0 }}>
                   {trackers.map((tracker, i) => {

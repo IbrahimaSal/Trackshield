@@ -74,5 +74,6 @@ README, licence MIT et captures faits ; toutes les commandes rejouées depuis un
 Restent :
 
 - **pousser**, pour que le README et la licence soient visibles sur GitHub ;
+- refaire les captures, qui montrent le popup d'avant BUG-028 ;
 - la capture de l'**écran Alertes**, inaccessible tant que [TS-028](TS-028.md) n'est pas fait. L'écran principal la
   remplace dans le README.

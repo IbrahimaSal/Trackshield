@@ -66,7 +66,7 @@ export function servePage(html: string): Promise<LocalServer> {
 }
 
 /**
- * Visite une page de localhost jusqu'à ce que l'extension ait vu ce qui est attendu.
+ * Visite une page jusqu'à ce que l'extension ait vu ce qui est attendu.
  * Juste après son démarrage, elle charge encore ses listes de trackers : on recharge au besoin.
  */
 export async function visitUntil(
@@ -79,7 +79,7 @@ export async function visitUntil(
     await page.goto(url)
     await expect.poll(async () => {
       state = await readTabState(worker)
-      return state?.domain === 'localhost' && seen(state)
+      return state?.domain === new URL(url).hostname && seen(state)
     }, { timeout: 3000 }).toBe(true)
   }).toPass({ timeout: 20_000 })
   return state!

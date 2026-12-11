@@ -13,7 +13,7 @@ export const KNOWN_COOKIES: Record<string, KnownCookieEntry> = {
   _fbp: {
     type: 'ID_PUB',
     label: 'Identifiant Facebook Pixel',
-    description: 'Facebook relie votre navigation sur ce site à votre profil. Vous reverrez ce contenu en publicité sur Instagram et Facebook.',
+    description: 'Facebook relie votre navigation sur ce site à votre profil.',
     owner: 'Facebook / Meta',
     category: 'advertising',
   },
@@ -27,7 +27,7 @@ export const KNOWN_COOKIES: Record<string, KnownCookieEntry> = {
   _ga: {
     type: 'ID_PUB',
     label: 'Identifiant Google Analytics',
-    description: 'Google mesure votre comportement sur ce site et peut le croiser avec votre compte Google.',
+    description: 'Google mesure ce que vous faites sur ce site.',
     owner: 'Google',
     category: 'analytics',
   },
@@ -48,14 +48,14 @@ export const KNOWN_COOKIES: Record<string, KnownCookieEntry> = {
   DSID: {
     type: 'ID_PUB',
     label: 'Identifiant signé Google DoubleClick',
-    description: 'Utilisé par Google pour associer votre profil publicitaire à travers plusieurs sessions et appareils.',
+    description: 'Google vous reconnaît sur d\'autres sites quand vous êtes connecté à votre compte.',
     owner: 'Google / DoubleClick',
     category: 'advertising',
   },
   NID: {
     type: 'ID_PUB',
-    label: 'Cookie de préférences Google',
-    description: 'Google mémorise vos préférences et peut l\'utiliser pour personnaliser les résultats de recherche et les publicités.',
+    label: 'Réglages et publicité Google',
+    description: 'Retient vos réglages de recherche et sert à la publicité.',
     owner: 'Google',
     category: 'analytics',
   },
@@ -76,7 +76,7 @@ export const KNOWN_COOKIES: Record<string, KnownCookieEntry> = {
   _ttp: {
     type: 'ID_PUB',
     label: 'Identifiant de clic TikTok',
-    description: 'TikTok suit si vous avez cliqué une publicité et mesuré votre comportement jusqu\'à l\'achat.',
+    description: 'TikTok suit si vous avez cliqué une publicité et mesure votre comportement jusqu\'à l\'achat.',
     owner: 'TikTok',
     category: 'advertising',
   },

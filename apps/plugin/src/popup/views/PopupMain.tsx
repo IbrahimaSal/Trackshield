@@ -9,6 +9,7 @@ import { PiiBox } from '../components/blocks/PiiBox.js'
 import { TrackerRow } from '../components/domain/TrackerRow.js'
 import { useSessionStore, selectUniquePiis } from '../stores/session.store.js'
 import { OkBox } from '../components/blocks/OkBox.js'
+import { groupPiis } from '../types/pii-lines.js'
 
 interface PopupMainProps {
   onNavigate: (view: View) => void
@@ -20,7 +21,8 @@ export default function PopupMain({ onNavigate }: PopupMainProps): JSX.Element {
 
   const hasAlerts = piis.length > 0
   const trackerCount = trackers.length
-  const piiCount = uniquePiis.length
+  // Le nombre de lignes de la liste en dessous
+  const piiCount = groupPiis(piis, currentDomain).reduce((total, group) => total + group.lines.length, 0)
   // Une chaîne, pour ne redemander le score que si les types détectés changent
   const piiTypes = uniquePiis.map((pii) => pii.type).join(',')
 
@@ -46,7 +48,7 @@ export default function PopupMain({ onNavigate }: PopupMainProps): JSX.Element {
           trackerCount={trackerCount}
           piiCount={piiCount}
         />
-        {hasAlerts && <PiiBox detections={piis} />}
+        {hasAlerts && <PiiBox detections={piis} siteDomain={currentDomain} />}
         {piis.length === 0 && <OkBox />}
         {trackers.length > 0 && (
           <>

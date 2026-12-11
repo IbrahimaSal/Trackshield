@@ -33,6 +33,17 @@ async function generateReport(report: typeof mockReport = mockReport): Promise<v
   await screen.findByRole('button', { name: /télécharger/i })
 }
 
+/** Comme l'analyseur, qui renvoie les données qu'il a reçues. */
+async function generateEchoedReport(): Promise<void> {
+  vi.mocked(fetch).mockImplementation(async (_, init) => {
+    const { piis } = JSON.parse(init?.body as string) as { piis: typeof mockReport.piis }
+    return { ok: true, json: async () => ({ ...mockReport, piis }) } as Response
+  })
+  render(<ReportView onNavigate={mockNavigate} />)
+  fireEvent.click(screen.getByRole('button', { name: /générer/i }))
+  await screen.findByRole('button', { name: /télécharger/i })
+}
+
 function readBlob(blob: Blob): Promise<string> {
   return new Promise((done) => {
     const reader = new FileReader()
@@ -171,7 +182,8 @@ describe('ReportView', () => {
     expect(JSON.parse(init?.body as string)).toEqual(contract.request)
   })
 
-  it("affiche le nom des trackers et les valeurs masquées de la réponse", async () => {
+  it("affiche le nom des trackers de la réponse et les valeurs masquées de la page", async () => {
+    visitPageWithTracker()
     await generateReport()
 
     expect(screen.getByText('google-analytics')).toBeInTheDocument()
@@ -179,6 +191,7 @@ describe('ReportView', () => {
   })
 
   it("reprend les trackers et les valeurs masquées dans le HTML téléchargé", async () => {
+    visitPageWithTracker()
     await generateReport()
     fireEvent.click(screen.getByRole('button', { name: /télécharger/i }))
 
@@ -194,6 +207,12 @@ describe('ReportView', () => {
   it("écrit les valeurs comme du texte dans le HTML téléchargé, sans cacher la suite", async () => {
     // Un site choisit les 4 premiers caractères d'une valeur masquée : "<!--" mettrait la suite en commentaire
     const hostile = '<!--<b>'
+    useSessionStore.setState({
+      piis: [
+        { type: 'ID_PUB', maskedValue: hostile, destination: hostile, timestamp: 1 },
+        { type: 'EMAIL', maskedValue: 'je••••@example.com', destination: 'dernier.example', timestamp: 2 },
+      ],
+    })
     await generateReport({
       ...mockReport,
       url: hostile,
@@ -218,5 +237,41 @@ describe('ReportView', () => {
     render(<ReportView onNavigate={mockNavigate} />)
     fireEvent.click(screen.getByText(/retour/i))
     expect(mockNavigate).toHaveBeenCalledWith('main')
+  })
+})
+
+describe('ReportView : les mêmes données que le popup', () => {
+  it('montre deux cookies différents qui se ressemblent une fois masqués', async () => {
+    const cookie = { type: 'ID_PUB' as const, maskedValue: 'fb.1••••', destination: 'www.facebook.com', timestamp: 1 }
+    useSessionStore.setState({
+      piis: [
+        { ...cookie, label: 'Identifiant Facebook Pixel', valueId: 1 },
+        { ...cookie, label: 'Identifiant de clic Facebook', valueId: 2 },
+      ],
+    })
+
+    await generateEchoedReport()
+
+    expect(screen.getByText('Identifiant Facebook Pixel')).toBeInTheDocument()
+    expect(screen.getByText('Identifiant de clic Facebook')).toBeInTheDocument()
+  })
+
+  it('liste toutes les adresses qui ont reçu une donnée, à l’écran et dans le fichier', async () => {
+    const email = { type: 'EMAIL' as const, maskedValue: 'je••••@example.com', destinationName: 'Google Ads', timestamp: 1 }
+    useSessionStore.setState({
+      piis: [
+        { ...email, destination: 'ad.doubleclick.net' },
+        { ...email, destination: 'cm.g.doubleclick.net' },
+      ],
+    })
+
+    await generateEchoedReport()
+    fireEvent.click(screen.getByRole('button', { name: /Votre adresse e-mail/ }))
+
+    expect(screen.getByText('Google Ads (ad.doubleclick.net, cm.g.doubleclick.net)')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /télécharger/i }))
+    const html = await readBlob(vi.mocked(URL.createObjectURL).mock.calls[0]![0] as Blob)
+    expect(html).toContain('ad.doubleclick.net')
+    expect(html).toContain('cm.g.doubleclick.net')
   })
 })

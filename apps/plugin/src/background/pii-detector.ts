@@ -1,6 +1,8 @@
 import type { PiiDetection, PiiType } from '@trackshield/shared-types'
 import { KNOWN_PARAMS } from './known-params.js'
 import { KNOWN_COOKIES } from './known-cookies.js'
+import { declaredUsesOf } from './declared-uses.js'
+import { valueId } from './value-id.js'
 
 const PII_CONTEXT: Record<PiiType, { label: string; description: string }> = {
   EMAIL: {
@@ -91,12 +93,14 @@ export class PiiDetector {
           detections.push({
             type: entry.type,
             maskedValue: maskParamValue(value),
+            valueId: valueId(value),
             destination,
             timestamp: Date.now(),
             certainty: 'high',
             source: 'url',
             label: entry.label,
             description: entry.description,
+            ...declaredUsesOf(paramName),
           })
         }
       }
@@ -119,6 +123,8 @@ export class PiiDetector {
         detections.push({
           type: type as PiiType,
           maskedValue: mask(rawValue, type as PiiType),
+          // Même découpe que le masque : sans le « nom= » qui précède parfois la valeur
+          valueId: valueId(rawValue.slice(rawValue.indexOf('=') + 1)),
           destination,
           timestamp: Date.now(),
           ...(isKnown ? { certainty: 'high' as const, source: 'form' as const } : {}),
@@ -152,6 +158,7 @@ export class PiiDetector {
       detections.push({
         type: entry.type,
         maskedValue: maskParamValue(value),
+        valueId: valueId(value),
         destination,
         timestamp: Date.now(),
         certainty: 'high',
@@ -160,6 +167,7 @@ export class PiiDetector {
         description: entry.description,
         owner: entry.owner,
         category: entry.category,
+        ...declaredUsesOf(name),
       })
     }
 

@@ -1,32 +1,14 @@
 import type { PiiDetection } from '@trackshield/shared-types'
 import { PiiLine } from '../domain/PiiLine.js'
-import { piiKey } from '../../stores/session.store.js'
+import { groupPiis } from '../../types/pii-lines.js'
 
 interface PiiBoxProps {
   detections: PiiDetection[]
+  siteDomain?: string | null
 }
 
-interface GroupedPii {
-  pii: PiiDetection
-  count: number
-}
-
-function deduplicatePiis(detections: PiiDetection[]): GroupedPii[] {
-  const map = new Map<string, GroupedPii>()
-  for (const pii of detections) {
-    const key = piiKey(pii)
-    const existing = map.get(key)
-    if (existing) {
-      existing.count++
-    } else {
-      map.set(key, { pii, count: 1 })
-    }
-  }
-  return Array.from(map.values()).sort((a, b) => b.count - a.count)
-}
-
-export function PiiBox({ detections }: PiiBoxProps): JSX.Element {
-  const grouped = deduplicatePiis(detections)
+export function PiiBox({ detections, siteDomain = null }: PiiBoxProps): JSX.Element {
+  const groups = groupPiis(detections, siteDomain)
 
   return (
     <div
@@ -43,14 +25,14 @@ export function PiiBox({ detections }: PiiBoxProps): JSX.Element {
         </svg>
         Données personnelles transmises
       </div>
-      <div className="flex flex-col gap-1.5">
-        {grouped.map(({ pii, count }, i) => (
-          <div key={i} className="flex items-center justify-between">
-            <PiiLine detection={pii} />
-            {count > 1 && (
-              <span className="text-[9px] text-white/40 ml-2 shrink-0">×{count}</span>
-            )}
-          </div>
+      <div className="flex flex-col gap-2.5">
+        {groups.map(({ title, ownSite, lines }) => (
+          <section key={title} aria-label={title}>
+            <h3 className="mb-1 text-[9px] font-semibold uppercase tracking-wider text-white/40">{title}</h3>
+            <div className="flex flex-col gap-1.5">
+              {lines.map((line) => <PiiLine key={line.key} line={line} ownSite={ownSite} />)}
+            </div>
+          </section>
         ))}
       </div>
     </div>

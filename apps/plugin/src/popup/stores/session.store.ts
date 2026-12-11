@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { TrackerMatch, PiiDetection, RgpdScore } from '@trackshield/shared-types'
+import { dataKey } from '../types/pii-lines.js'
 
 /**
  * Identité d'une détection. Le libellé distingue deux données qui se ressemblent une fois masquées,
@@ -7,7 +8,7 @@ import type { TrackerMatch, PiiDetection, RgpdScore } from '@trackshield/shared-
  */
 export function piiKey(pii: PiiDetection): string {
   // Plusieurs adresses d'une même entreprise ne font qu'un destinataire
-  return `${pii.type}|${pii.label ?? ''}|${pii.maskedValue}|${pii.destinationName ?? pii.destination}`
+  return `${dataKey(pii)}|${pii.destinationName ?? pii.destination}`
 }
 
 /** Une seule détection par donnée et par destinataire. */

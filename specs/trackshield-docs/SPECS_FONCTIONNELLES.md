@@ -165,7 +165,18 @@ Votre numéro de téléphone a été envoyé à : facebook.com, doubleclick.net
 - Les valeurs détectées sont affichées tronquées (`+336••••5678`)
 - Chaque donnée affichée dit trois choses : ce que c'est en français (« Identifiant Pinterest »), sa valeur masquée,
   et qui la reçoit. Aucun nom technique n'est affiché (`ID_PUB`, nom d'une clé de stockage)
-- Une donnée dont on ignore la nature est présentée comme telle (« Code gardé dans votre navigateur »)
+- Une donnée dont on ignore la nature est présentée comme telle (« Code gardé dans votre navigateur »). Quand son nom
+  technique montre qu'elle désigne la personne, elle s'appelle « Numéro que ce site vous a attribué »
+- Les données sont rangées en « Collecté par ce site » et « Envoyé à d'autres entreprises ». Deux adresses d'un même
+  nom de domaine font partie du même site (`play.google.com` pendant une visite sur `mail.google.com`)
+- Une même donnée n'a qu'une ligne par groupe, qui résume ses destinataires (« envoyé à Google Ads et 12 autres ») ;
+  le détail les liste tous. Le compteur « données exposées » compte les lignes, pas les envois
+- Deux valeurs différentes restent deux lignes, numérotées quand elles se ressemblent une fois masquées. Le rapport
+  montre les mêmes données que le popup
+- Sous le nom, une phrase dit à quoi sert la donnée. Un clic sur la ligne ouvre le détail (ce que l'entreprise
+  déclare en faire, et qui la reçoit), un second le referme
+- Un usage n'est écrit que si l'entreprise le déclare elle-même. Sinon le détail dit qu'on ne sait pas
+- Dans la vue Flux, la liste des entreprises contactées s'intitule « Ces entreprises savent que vous êtes ici »
 - Chaque détection PII est horodatée et enregistrée dans l'historique local
 - Précision ≥ 95% sur jeu de test de 500 requêtes
 
@@ -350,7 +361,7 @@ Notification
 4. La même donnée vers la même entreprise ne notifie qu'une fois, jusqu'à la fermeture du navigateur
 
 Popup
-5. Les données sont rangées en deux groupes : « Envoyé à d'autres entreprises » et « Reçu par [le site visité] »
+5. Les données sont rangées en deux groupes : « Collecté par ce site » et « Envoyé à d'autres entreprises »
 6. Les valeurs sont toujours masquées
 
 Écran Alertes

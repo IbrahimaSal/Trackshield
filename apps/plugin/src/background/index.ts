@@ -4,6 +4,7 @@ import { BadgeManager } from './badge-manager.js'
 import { SyncClient } from './sync-client.js'
 import { StorageTracker } from './storage-tracker.js'
 import { describeStoredValue } from './known-storage-keys.js'
+import { valueId } from './value-id.js'
 import { NotificationManager } from './notification-manager.js'
 import { nameDestination, nameTracker } from './tracker-naming.js'
 
@@ -53,6 +54,7 @@ chrome.webRequest.onBeforeRequest.addListener(
         piis.push({
           type: 'ID_PUB',
           maskedValue: match.maskedValue,
+          valueId: valueId(match.value),
           destination: new URL(details.url).hostname,
           timestamp: Date.now(),
           certainty: 'low',

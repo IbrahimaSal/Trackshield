@@ -129,3 +129,21 @@ describe('PopupMain : score RGPD', () => {
     expect(screen.queryByText('Score RGPD : A')).not.toBeInTheDocument()
   })
 })
+
+describe('PopupMain : compteur de données', () => {
+  it('compte les données et non leurs envois, comme la liste en dessous', () => {
+    useSessionStore.setState({ piis: [PII, { ...PII, destination: 'ct.pinterest.com' }] })
+    render(<PopupMain onNavigate={mockNavigate} />)
+
+    expect(screen.getByText('1 donnée exposée')).toBeInTheDocument()
+  })
+})
+
+describe('PopupMain : compteur et liste', () => {
+  it('annonce autant de données qu’il y a de lignes, même quand une donnée figure dans les deux groupes', () => {
+    useSessionStore.setState({ currentDomain: 'www.boutique.fr', piis: [{ ...PII, destination: 'www.boutique.fr' }, PII] })
+    render(<PopupMain onNavigate={mockNavigate} />)
+
+    expect(screen.getByText('2 données exposées')).toBeInTheDocument()
+  })
+})

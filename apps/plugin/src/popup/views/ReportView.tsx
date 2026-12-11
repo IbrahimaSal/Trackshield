@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import type { PiiDetection, ReportPii, ReportRequestDto, ReportResponse } from '@trackshield/shared-types'
+import type { PiiDetection, ReportRequestDto, ReportResponse } from '@trackshield/shared-types'
 import type { View } from '../App.js'
 import { useSessionStore, selectUniquePiis } from '../stores/session.store.js'
 import { PiiLine } from '../components/domain/PiiLine.js'
+import { dataKey, groupPiis } from '../types/pii-lines.js'
 import { piiName } from '../types/pii.js'
 import { TrackerRow } from '../components/domain/TrackerRow.js'
 import { SEVERITY_COLORS } from '../types/severity.js'
@@ -14,7 +15,7 @@ interface ReportViewProps {
 type State =
   | { status: 'idle' }
   | { status: 'loading' }
-  | { status: 'success'; report: ReportResponse }
+  | { status: 'success'; report: ReportResponse; detected: PiiDetection[] }
   | { status: 'error'; degraded: boolean }
 
 const HTML_ENTITIES: Record<string, string> = {
@@ -30,15 +31,15 @@ function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => HTML_ENTITIES[char] ?? char)
 }
 
-/** L'analyseur ne renvoie ni le nom de la donnée ni celui du destinataire : on les reprend de la page. */
-function toDetection(pii: ReportPii, detected: PiiDetection[]): PiiDetection {
-  const known = detected.find((d) =>
-    d.type === pii.type && d.maskedValue === pii.masked_value && d.destination === pii.destination)
-  return known ?? { type: pii.type, maskedValue: pii.masked_value, destination: pii.destination, timestamp: 0 }
+/** Une entrée par donnée et par adresse qui l'a reçue. */
+function sentData(detected: PiiDetection[]): PiiDetection[] {
+  return Array.from(new Map(detected.map((d) => [`${dataKey(d)}|${d.destination}`, d])).values())
 }
 
+// Les données viennent de la page : l'analyseur n'en reçoit ni les noms, ni toutes les adresses
 function buildHtml(report: ReportResponse, detected: PiiDetection[]): string {
   const e = escapeHtml
+  const sent = sentData(detected)
   return `<!DOCTYPE html>
 <html lang="fr">
 <head><meta charset="UTF-8"><title>Rapport Trackshield — ${e(report.url)}</title></head>
@@ -50,9 +51,8 @@ function buildHtml(report: ReportResponse, detected: PiiDetection[]): string {
 <h2>Recommandations</h2><ul>${report.recommendations.map((r) => `<li>${e(r)}</li>`).join('')}</ul>
 <h2>Trackers (${report.trackers.length})</h2>
 <ul>${report.trackers.map((t) => `<li>${e(t.company)} — ${e(t.category)} — ${e(t.domain)}</li>`).join('')}</ul>
-<h2>Données détectées (${report.piis.length})</h2>
-<ul>${report.piis.map((p) => {
-  const d = toDetection(p, detected)
+<h2>Données détectées (${sent.length})</h2>
+<ul>${sent.map((d) => {
   const recipient = d.destinationName ? `${d.destinationName} (${d.destination})` : d.destination
   return `<li>${e(piiName(d))} : ${e(d.maskedValue)} → ${e(recipient)}</li>`
 }).join('')}</ul>
@@ -75,6 +75,8 @@ export default function ReportView({ onNavigate }: ReportViewProps): JSX.Element
 
   async function generate(): Promise<void> {
     setState({ status: 'loading' })
+    // Le rapport décrit la page telle qu'elle était au moment de la demande
+    const detected = piis
     try {
       const { analyzerUrl } = await chrome.storage.local.get('analyzerUrl') as { analyzerUrl?: string }
       const url = analyzerUrl ?? 'http://localhost:8000'
@@ -88,7 +90,7 @@ export default function ReportView({ onNavigate }: ReportViewProps): JSX.Element
           company: displayName ?? company,
         })),
         // Sans doublons, comme pour le score du popup : sinon les deux notes diffèrent
-        piis: selectUniquePiis(piis).map((p) => ({ type: p.type, masked_value: p.maskedValue, destination: p.destination })),
+        piis: selectUniquePiis(detected).map((p) => ({ type: p.type, masked_value: p.maskedValue, destination: p.destination })),
         cookie_count: 0,
         non_eu_destination_ratio: 0,
       }
@@ -100,7 +102,7 @@ export default function ReportView({ onNavigate }: ReportViewProps): JSX.Element
 
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       const report = await response.json() as ReportResponse
-      setState({ status: 'success', report })
+      setState({ status: 'success', report, detected })
     } catch {
       setState({ status: 'error', degraded: score !== null })
     }
@@ -175,13 +177,12 @@ export default function ReportView({ onNavigate }: ReportViewProps): JSX.Element
             </div>
           )}
 
-          {state.report.piis.length > 0 && (
+          {state.detected.length > 0 && (
             <div>
               <p className="text-[10px] font-semibold text-white/50 mb-1">DONNÉES TRANSMISES</p>
               <div className="flex flex-col gap-1">
-                {state.report.piis.map((p, i) => (
-                  <PiiLine key={i} detection={toDetection(p, piis)} />
-                ))}
+                {groupPiis(state.detected, currentDomain).flatMap(({ ownSite, lines }) =>
+                  lines.map((line) => <PiiLine key={`${ownSite}|${line.key}`} line={line} ownSite={ownSite} />))}
               </div>
             </div>
           )}
@@ -196,7 +197,7 @@ export default function ReportView({ onNavigate }: ReportViewProps): JSX.Element
           )}
 
           <button
-            onClick={() => downloadHtml(state.report, piis)}
+            onClick={() => downloadHtml(state.report, state.detected)}
             className="mt-1 px-3 py-2 rounded bg-white/10 text-xs hover:bg-white/20"
           >
             Télécharger HTML

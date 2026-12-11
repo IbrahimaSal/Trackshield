@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeAll, afterAll, afterEach } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { PiiDetection, PiiType } from '@trackshield/shared-types'
 import { KNOWN_COOKIES } from '../src/background/known-cookies.js'
 import { KNOWN_PARAMS } from '../src/background/known-params.js'
+import { describeStoredValue } from '../src/background/known-storage-keys.js'
 import { PiiBox } from '../src/popup/components/blocks/PiiBox.js'
 
 vi.mock('../src/background/tracker-matcher.js', () => ({
@@ -17,7 +18,7 @@ type Listener = (...args: unknown[]) => void
 /** Noms techniques qu'un utilisateur ne doit jamais voir. */
 const INTERNAL_NAME = /ID_PUB|COMPORT|ls:|ck:|\bPII\b|\bUTM\b|utm_|OB-|__|_pin|_cb/
 
-// Ce que des sites rangent dans le navigateur, relevé sur lemonde.fr, plus une clé inconnue
+// Ce que des sites rangent dans le navigateur, relevé sur lemonde.fr et leboncoin.fr, plus une clé inconnue
 const STORED: Record<string, string> = {
   'ck:_pin_unauth': 'dWlkPVpUazFOekk1',
   'ls:_cb': 'DwS8kQBvNp2xCdE4',
@@ -27,6 +28,9 @@ const STORED: Record<string, string> = {
   'ck:__spdt': '8e2f5a1b9c3d4e6f',
   'ck:_fbp': 'fb.1.1700000000.123456789',
   'ls:cle_inconnue_du_site': '81e6aa02bb13cc24',
+  'ls:taboola global:user-id': '896d4c1e-aa21-4b7f',
+  'ls:cto_bidid': 'Fx8UQ19rZmVwTHM2',
+  'ck:lbc_user_id': 'dad9f0c2-11aa-4e6b',
 }
 
 let detections: PiiDetection[] = []
@@ -91,9 +95,24 @@ describe('Chaque donnée est nommée en clair', () => {
   })
 
   it('donne à chaque détection un nom et une explication sans nom technique', () => {
-    const unreadable = detections.filter((d) => !d.label || !d.description || INTERNAL_NAME.test(`${d.label} ${d.description}`))
+    const unreadable = detections.filter((d) => !d.label || !d.description
+      || INTERNAL_NAME.test(`${d.label} ${d.description} ${d.declaredUses?.uses.join(' ') ?? ''}`))
 
     expect(unreadable.map((d) => `${d.type}/${d.source ?? 'motif'}: ${d.label ?? 'sans nom'}`)).toEqual([])
+  })
+
+  it('permet de distinguer les valeurs de toutes les origines sans les garder', () => {
+    expect(detections.filter((d) => d.valueId === undefined).map((d) => d.source ?? 'motif')).toEqual([])
+    expect(JSON.stringify(detections)).not.toContain(STORED['ls:cto_bidid'])
+  })
+
+  it.each(['Votre choix sur les cookies', "La page d'où vous venez"])('ne prétend pas ignorer ce qu’est « %s »', (label) => {
+    const detection = detections.find((d) => d.label === label)!
+    render(<PiiBox detections={[detection]} />)
+
+    fireEvent.click(screen.getByRole('button'))
+
+    expect(screen.queryByText('Nous ne savons pas en détail ce que ce code permet.')).not.toBeInTheDocument()
   })
 
   it('reconnaît d’où viennent les identifiants rangés dans le navigateur', () => {
@@ -107,7 +126,22 @@ describe('Chaque donnée est nommée en clair', () => {
       'Identifiant Facebook Pixel',
       'Votre choix sur les cookies',
       'Code gardé dans votre navigateur',
+      'Identifiant Taboola',
+      'Identifiant Criteo',
+      'Numéro que ce site vous a attribué',
     ]))
+  })
+
+  it.each([
+    ['ls:taboola global:user-id', 'Identifiant Taboola'],
+    ['ls:cto_bidid', 'Identifiant Criteo'],
+    ['ck:lbc_user_id', 'Numéro que ce site vous a attribué'],
+    ['ck:experiment_user_id', 'Numéro que ce site vous a attribué'],
+    ['ck:rollout_user_id', 'Numéro que ce site vous a attribué'],
+    ['ck:cnfdVisitorId', 'Numéro que ce site vous a attribué'],
+    ['ls:userIdleTimeout', 'Code gardé dans votre navigateur'],
+  ])('nomme la valeur rangée sous %s', (key, label) => {
+    expect(describeStoredValue(key).label).toBe(label)
   })
 
   it('montre pour chaque ligne ce que c’est, la valeur masquée et qui la reçoit', () => {
@@ -118,6 +152,47 @@ describe('Chaque donnée est nommée en clair', () => {
     expect(screen.getByText('Identifiant Pinterest')).toBeInTheDocument()
     expect(screen.getByText('dWlk••••')).toBeInTheDocument()
     expect(screen.getByText('envoyé à Pinterest')).toHaveAttribute('title', 'ct.pinterest.com')
+  })
+
+  it('dit en un clic ce que l’entreprise déclare faire de la donnée, puis se referme', () => {
+    const google = detections.find((d) => d.label === 'Réglages et publicité Google' && d.source === 'cookie')!
+    render(<PiiBox detections={[google]} />)
+    const line = screen.getByRole('button', { name: /Réglages et publicité Google/ })
+
+    expect(screen.getByText('Retient vos réglages de recherche et sert à la publicité.')).toBeInTheDocument()
+    expect(screen.queryByText('retenir votre langue')).not.toBeInTheDocument()
+
+    fireEvent.click(line)
+
+    expect(screen.getByText('Google dit s’en servir pour :')).toBeInTheDocument()
+    for (const use of [
+      'retenir votre langue',
+      'retenir le nombre de résultats affichés par page',
+      'retenir votre filtre SafeSearch (contenus pour adultes)',
+      'choisir vos publicités, si vous n’êtes pas connecté',
+    ]) {
+      expect(screen.getByText(use)).toBeInTheDocument()
+    }
+
+    fireEvent.click(line)
+
+    expect(screen.queryByText('retenir votre langue')).not.toBeInTheDocument()
+  })
+
+  it('n’ajoute aucune autre promesse quand les usages viennent de l’entreprise', () => {
+    // Une phrase en plus de la première s'afficherait dans le détail, à côté de la liste déclarée
+    const talkative = detections.filter((d) => d.declaredUses && /\.\s/.test(d.description ?? ''))
+
+    expect(talkative.map((d) => d.label)).toEqual([])
+  })
+
+  it('dit qu’on ne sait pas quand aucun usage n’est documenté', () => {
+    const chartbeat = detections.find((d) => d.label === 'Identifiant Chartbeat')!
+    render(<PiiBox detections={[chartbeat]} />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Identifiant Chartbeat/ }))
+
+    expect(screen.getByText('Nous ne savons pas en détail ce que ce code permet.')).toBeInTheDocument()
   })
 
   it.each<[PiiType, string]>([
