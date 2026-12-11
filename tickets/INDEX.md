@@ -10,6 +10,7 @@ avec leur explication et un score RGPD (voir [FREE-002](FREE-002.md)). Hors vers
 
 | ID | Titre | Checklist | Priorité | Statut |
 |---|---|---|---|---|
+| [BUG-041](BUG-041.md) | L'icône de l'extension est un carré bleu uni | - | P1 | À corriger |
 | [BUG-006](BUG-006.md) | La CI échoue sur GitHub | — | P1 | À corriger |
 | [FREE-003](FREE-003.md) | Dépôt — README public, captures d'écran et licence | — | P1 | À faire |
 | [BUG-035](BUG-035.md) | Sur un site chargé, les données et les trackers nommés sont noyés | - | P2 | Corrigé |
