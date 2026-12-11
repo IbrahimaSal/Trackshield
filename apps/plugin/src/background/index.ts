@@ -3,11 +3,13 @@ import { TrackerMatcherService } from './tracker-matcher.js'
 import { BadgeManager } from './badge-manager.js'
 import { SyncClient } from './sync-client.js'
 import { StorageTracker } from './storage-tracker.js'
+import { NotificationManager } from './notification-manager.js'
 
 const piiDetector = new PiiDetector()
 const trackerMatcher = new TrackerMatcherService()
 const badgeManager = new BadgeManager()
 const syncClient = new SyncClient()
+const notificationManager = new NotificationManager()
 
 /** Une instance StorageTracker par onglet — connaît les valeurs localStorage + cookies de cette page */
 const storageTrackers = new Map<number, StorageTracker>()
@@ -21,6 +23,7 @@ chrome.webRequest.onBeforeSendHeaders.addListener(
     const cookiePiis = piiDetector.scanHeaders(details.requestHeaders ?? [], destination)
     if (cookiePiis.length > 0) {
       badgeManager.update(details.tabId, { piis: cookiePiis, tracker: null })
+      void notificationManager.notify(cookiePiis)
       syncClient.enqueue({ piis: cookiePiis, tracker: null, url: details.url, tabId: details.tabId })
     }
   },
@@ -55,6 +58,7 @@ chrome.webRequest.onBeforeRequest.addListener(
 
     if (piis.length > 0 || tracker !== null) {
       badgeManager.update(details.tabId, { piis, tracker })
+      void notificationManager.notify(piis)
       syncClient.enqueue({ piis, tracker, url: details.url, tabId: details.tabId })
     }
   },

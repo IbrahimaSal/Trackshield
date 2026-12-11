@@ -218,6 +218,11 @@ Chaque site visité reçoit un score RGPD calculé automatiquement, exprimé en 
 - Disparition automatique après 6 secondes si aucune action
 - Paramétrable par catégorie dans les paramètres
 
+**Fréquence**
+
+- Une même donnée envoyée à un même destinataire n'est notifiée qu'une fois, jusqu'à la fermeture du navigateur
+- Deux données sont considérées identiques si elles ont le même type et la même valeur masquée
+
 ---
 
 ### 4.6 Rapport d'audit par site

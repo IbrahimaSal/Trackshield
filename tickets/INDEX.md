@@ -55,9 +55,11 @@ Bugs bloquants ajoutés le 2026-12-11 : **BUG-003, BUG-004, BUG-005, BUG-006, BU
 | [BUG-002](BUG-002.md) | API — Auth controller manquant (pas de POST /auth/login) | C1 — Route /auth/login absente | P1 | À corriger | 2026-04-03 |
 | [BUG-003](BUG-003.md) | Le popup affiche toujours la note A et le score 100 | Audit | P0 | Corrigé | 2026-12-10 |
 | [BUG-004](BUG-004.md) | Les cookies tiers ne sont jamais détectés | Audit | P1 | À corriger | 2026-12-10 |
-| [BUG-005](BUG-005.md) | Aucune notification ne s'affiche | Audit | P1 | À corriger | 2026-12-10 |
+| [BUG-005](BUG-005.md) | Aucune notification ne s'affiche | Audit | P1 | Corrigé | 2026-12-10 |
 | [BUG-006](BUG-006.md) | La CI échoue sur GitHub | Audit | P1 | À corriger | 2026-12-10 |
 | [BUG-007](BUG-007.md) | Cookies et destinations ignorés dans le score | Audit | P2 | À corriger | 2026-12-10 |
 | [BUG-008](BUG-008.md) | La synchronisation n'envoie pas de jeton | Audit | P2 | À corriger | 2026-12-10 |
 | [BUG-009](BUG-009.md) | La note reste A malgré une donnée personnelle transmise | Essai Chrome | P0 | Corrigé | 2026-12-11 |
 | [BUG-010](BUG-010.md) | Le popup charge des polices depuis Google | Test e2e | P1 | À corriger | 2026-12-11 |
+| [BUG-011](BUG-011.md) | La détection par formulaire n'est pas branchée | BUG-005 | P2 | À corriger | 2026-12-11 |
+| [BUG-012](BUG-012.md) | Notification : le clic ne fait rien et les titres sont mal accordés | BUG-005 | P2 | À corriger | 2026-12-11 |

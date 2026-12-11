@@ -9,8 +9,41 @@ const PII_LABELS: Record<string, string> = {
   COMPORTEMENT: 'données de navigation',
 }
 
+/**
+ * Détections déjà notifiées, gardées le temps de la session navigateur.
+ * Chrome arrête le service worker inactif : la mémoire seule ne suffirait pas.
+ */
+const NOTIFIED_KEY = 'notifiedPiis'
+
 export class NotificationManager {
-  notify(pii: PiiDetection): void {
+  private notified: Promise<Set<string>> | null = null
+
+  /** Notifie une seule fois chaque couple (donnée masquée, destinataire). */
+  async notify(piis: PiiDetection[]): Promise<void> {
+    if (piis.length === 0) return
+    const notified = await this.loadNotified()
+    const before = notified.size
+
+    for (const pii of piis) {
+      const key = `${pii.type}|${pii.maskedValue}|${pii.destination}`
+      if (notified.has(key)) continue
+      notified.add(key)
+      this.show(pii)
+    }
+
+    if (notified.size > before) {
+      await chrome.storage.session.set({ [NOTIFIED_KEY]: [...notified] })
+    }
+  }
+
+  private loadNotified(): Promise<Set<string>> {
+    this.notified ??= chrome.storage.session
+      .get(NOTIFIED_KEY)
+      .then((stored) => new Set(stored[NOTIFIED_KEY] as string[] | undefined))
+    return this.notified
+  }
+
+  private show(pii: PiiDetection): void {
     const label = PII_LABELS[pii.type] ?? pii.type
     chrome.notifications.create({
       type: 'basic',
