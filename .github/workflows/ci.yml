@@ -20,8 +20,10 @@ jobs:
           node-version: '20'
           cache: 'pnpm'
       - run: pnpm install --frozen-lockfile
+      # Le client Prisma est généré à partir du schéma : sans cela, le typecheck de l'API échoue
+      - run: pnpm db:generate
       - run: pnpm turbo typecheck
-      - run: pnpm turbo lint
+      # Pas d'étape lint tant qu'ESLint n'est pas installé (DT-001)
       - run: pnpm turbo test
 
   python:

@@ -12,9 +12,9 @@
     "db:validate": "./scripts/flyway-run.sh validate",
     "db:rollback": "./scripts/db-rollback.sh",
     "db:repair": "./scripts/flyway-run.sh repair",
-    "db:seed": "pnpm --filter api prisma db seed",
-    "db:studio": "pnpm --filter api prisma studio",
-    "db:generate": "pnpm --filter api prisma generate",
+    "db:seed": "pnpm --filter @trackshield/api exec prisma db seed",
+    "db:studio": "pnpm --filter @trackshield/api exec prisma studio",
+    "db:generate": "pnpm --filter @trackshield/api exec prisma generate",
     "install:hooks": "./scripts/install-hooks.sh",
     "lists:compile": "pnpm --filter tracker-lists compile",
     "test:e2e": "turbo build --filter=@trackshield/plugin && playwright test --config e2e/playwright.config.ts"
