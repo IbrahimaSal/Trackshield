@@ -67,6 +67,11 @@ export function isIdentifierKey(key: string): boolean {
   return !NOT_IDENTIFIERS.has(nameOf(key))
 }
 
+/** Vrai quand le nom, connu ou parlant, dit que la valeur désigne la personne. */
+export function namesAPerson(key: string): boolean {
+  return describeStoredValue(key) !== UNKNOWN
+}
+
 export function describeStoredValue(key: string): DataContext {
   const name = nameOf(key)
   const cookie = Object.hasOwn(KNOWN_COOKIES, name) ? KNOWN_COOKIES[name] : undefined

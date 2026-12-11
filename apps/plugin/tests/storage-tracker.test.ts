@@ -133,7 +133,7 @@ describe('StorageTracker : ce qui ne désigne personne', () => {
   })
 })
 
-describe('StorageTracker — une date ne désigne personne', () => {
+describe('StorageTracker : une date ne désigne personne', () => {
   function detects(key: string, value: string): boolean {
     const tracker = new StorageTracker()
     tracker.addValues({ [key]: value })
@@ -146,6 +146,8 @@ describe('StorageTracker — une date ne désigne personne', () => {
     ['en secondes', 'ck:lmd_pa', '1765450000'],
     ['un jour écrit en clair', 'ls:derniere_visite', '2026-12-11'],
     ['un instant écrit en clair', 'ls:derniere_visite', '2026-12-11T14:30:00.000Z'],
+    ['un instant séparé par un espace', 'ls:derniere_visite', '2026-12-11 14:30:00'],
+    ['un instant encodé comme dans un cookie', 'ck:derniere_visite', '2026-12-11T14%3A30%3A00.000Z'],
   ])('ignore une date %s', (_, key, value) => {
     expect(detects(key, value)).toBe(false)
   })
@@ -159,4 +161,11 @@ describe('StorageTracker — une date ne désigne personne', () => {
   ])('détecte encore un identifiant en chiffres %s', (_, value) => {
     expect(detects('ls:visiteur', value)).toBe(true)
   })
+
+  it.each(['ls:lbc_user_id', 'ck:visitor_id', 'ck:_fbp'])(
+    'garde un numéro qui ressemble à une date quand son nom dit qu’il désigne la personne : %s',
+    (key) => {
+      expect(detects(key, '1534567890')).toBe(true)
+    },
+  )
 })

@@ -168,7 +168,8 @@ Votre numéro de téléphone a été envoyé à : facebook.com, doubleclick.net
 - Une valeur rangée dans le navigateur qui ne désigne personne (le choix fait sur le bandeau de cookies, la page d'où
   vient le visiteur) n'est ni affichée ni comptée dans la note, même recopiée sous un autre nom
 - Une date ne désigne personne non plus : en secondes ou en millisecondes (entre 2010 et 2040), ou écrite en clair
-  (`2026-12-11`), elle n'est ni affichée ni comptée
+  (`2026-12-11`), elle n'est ni affichée ni comptée. Sauf quand son nom dit qu'elle désigne la personne (`user_id`) :
+  c'est alors un numéro
 - Une donnée dont on ignore la nature est présentée comme telle (« Code gardé dans votre navigateur »). Quand son nom
   technique montre qu'elle désigne la personne, elle s'appelle « Numéro que ce site vous a attribué »
 - Les données sont rangées en « Collecté par ce site » et « Envoyé à d'autres entreprises ». Deux adresses d'un même
@@ -277,8 +278,9 @@ Chaque site visité reçoit un score RGPD calculé automatiquement, exprimé en 
 4. Résumé en langage naturel généré automatiquement par FastAPI
 5. Recommandations contextuelles (3 niveaux : action immédiate, conseil, info)
 
-Le popup, le résumé du rapport et le fichier téléchargé annoncent le même nombre de données : une même donnée ne
-compte qu'une fois, quel que soit le nombre de ses destinataires. La note, elle, tient compte de chaque destinataire.
+Le popup, le résumé du rapport et le fichier téléchargé annoncent le même nombre de données : celui des lignes du
+popup, où une donnée envoyée à plusieurs entreprises ne fait qu'une ligne. La note, elle, tient compte de chaque
+destinataire.
 
 **Exemple de résumé automatique**
 
