@@ -86,6 +86,48 @@ describe('FluxView — section trackers', () => {
   })
 })
 
+describe('FluxView : référentiel des trackers', () => {
+  const NAMED: TrackerMatch = {
+    domain: 'ad.doubleclick.net',
+    category: 'advertising',
+    company: 'doubleclick',
+    requestCount: 1,
+    displayName: 'Google Display Ads',
+    trackerDescription: 'Affiche des images publicitaires de Google et compte vos clics',
+  }
+
+  it('affiche le nom lisible, le domaine, la catégorie et la description sans interaction', () => {
+    useSessionStore.setState({ trackers: [NAMED] })
+    render(<FluxView onNavigate={mockNavigate} />)
+    expect(screen.getByText('Google Display Ads')).toBeInTheDocument()
+    expect(screen.getByText('ad.doubleclick.net')).toBeInTheDocument()
+    expect(screen.getByText('Publicité')).toBeInTheDocument()
+    expect(screen.getByText(/images publicitaires de Google/)).toBeInTheDocument()
+    expect(screen.queryByText('doubleclick')).not.toBeInTheDocument()
+  })
+
+  it("affiche une seule fois le domaine d'un tracker inconnu", () => {
+    useSessionStore.setState({
+      trackers: [{ domain: 'cdn.inconnu.io', category: 'analytics', company: 'inconnu', requestCount: 1, displayName: 'cdn.inconnu.io' }],
+    })
+    render(<FluxView onNavigate={mockNavigate} />)
+    expect(screen.getAllByText('cdn.inconnu.io')).toHaveLength(1)
+  })
+
+  it("nomme le destinataire même si la première donnée qu'il a reçue n'a pas de nom", () => {
+    useSessionStore.setState({ piis: [PII_EMAIL, { ...PII_PHONE, destinationName: 'Facebook Pixel' }] })
+    render(<FluxView onNavigate={mockNavigate} />)
+    expect(screen.getByText('Facebook Pixel')).toBeInTheDocument()
+  })
+
+  it('nomme le destinataire des données et garde son domaine en sous-texte', () => {
+    useSessionStore.setState({ piis: [{ ...PII_EMAIL, destinationName: 'Facebook Pixel' }] })
+    render(<FluxView onNavigate={mockNavigate} />)
+    expect(screen.getByText('Facebook Pixel')).toBeInTheDocument()
+    expect(screen.getByText('pixel.facebook.com')).toBeInTheDocument()
+  })
+})
+
 describe('FluxView — section PIIs', () => {
   it("affiche la valeur masquée de chaque PII", () => {
     useSessionStore.setState({ piis: [PII_EMAIL, PII_PHONE] })

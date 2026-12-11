@@ -2,7 +2,8 @@
   "request": {
     "url": "example.com",
     "trackers": [
-      { "domain": "www.google-analytics.com", "category": "analytics", "company": "google-analytics" }
+      { "domain": "www.google-analytics.com", "category": "analytics", "company": "google-analytics" },
+      { "domain": "widget.trustpilot.com", "category": "other", "company": "trustpilot" }
     ],
     "piis": [
       { "type": "EMAIL", "masked_value": "je••••@example.com", "destination": "www.google-analytics.com" }
@@ -15,7 +16,8 @@
     "grade": "B",
     "score": 72.5,
     "trackers": [
-      { "domain": "www.google-analytics.com", "category": "analytics", "company": "google-analytics" }
+      { "domain": "www.google-analytics.com", "category": "analytics", "company": "google-analytics" },
+      { "domain": "widget.trustpilot.com", "category": "other", "company": "trustpilot" }
     ],
     "piis": [
       { "type": "EMAIL", "masked_value": "je••••@example.com", "destination": "www.google-analytics.com" }

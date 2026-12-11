@@ -17,11 +17,11 @@ avec leur explication et un score RGPD (voir [FREE-002](FREE-002.md)). Hors vers
 | [BUG-017](BUG-017.md) | Le popup et le rapport peuvent donner deux notes différentes | - | P1 | À corriger |
 | [BUG-019](BUG-019.md) | La note baisse pour des détails anodins comme utm_source | - | P1 | À corriger |
 | [TS-022](TS-022.md) | Plugin — Détection cookies tiers dans headers réseau | — | P1 | À faire |
-| [TS-026](TS-026.md) | Plugin — Afficher les trackers avec un nom lisible, une catégorie et une description | — | P0 — CRITIQUE | À faire |
 | [TS-025](TS-025.md) | Plugin — Enrichir les détections PII avec un contexte lisible | — | P1 | À faire |
 | [BUG-002](BUG-002.md) | API — Auth controller manquant (pas de POST /auth/login) | — | P1 | À corriger |
 | [FREE-003](FREE-003.md) | Dépôt — README public, captures d'écran et licence | — | P1 | À faire |
 | [FREE-002](FREE-002.md) | Jalon v0 — clôturer les 4 tickets restants et figer un périmètre démontrable | — | P0 | À faire |
+| [TS-026](TS-026.md) | Plugin — Afficher les trackers avec un nom lisible, une catégorie et une description | — | P0 — CRITIQUE | Fait |
 | [FREE-001](FREE-001.md) | Dépôt — sauver les 5 commits orphelins et créer le remote GitHub | — | P0 — CRITIQUE | Fait |
 | [TS-020](TS-020.md) | Plugin — Détection via localStorage et cookies first-party | — | P1 | Fait |
 | [TS-001](TS-001.md) | API NestJS — PrismaService (connexion PostgreSQL) | 8.6 | P0 | Fait |
@@ -72,6 +72,7 @@ La user story US-02 des spécifications. BUG-012 est traité par BUG-013 et TS-0
 |---|---|---|---|---|
 | [BUG-007](BUG-007.md) | Cookies et destinations ignorés dans le score | — | P2 | À corriger |
 | [BUG-008](BUG-008.md) | La synchronisation n'envoie pas de jeton | — | P2 | À corriger |
+| [BUG-022](BUG-022.md) | Intercom n'est pas détecté comme tracker | - | P2 | À corriger |
 
 ## v2.0 : détections avancées
 

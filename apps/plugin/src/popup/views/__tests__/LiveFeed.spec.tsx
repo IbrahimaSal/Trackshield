@@ -46,7 +46,7 @@ describe('LiveFeed', () => {
   it("affiche le badge de catégorie pour chaque tracker", () => {
     useSessionStore.setState({ trackers: [TRACKER_GOOGLE] })
     render(<LiveFeed onNavigate={mockNavigate} />)
-    expect(screen.getByText('Analytique')).toBeInTheDocument()
+    expect(screen.getByText('Analytics')).toBeInTheDocument()
   })
 
   it("le bouton retour appelle onNavigate avec 'main'", () => {

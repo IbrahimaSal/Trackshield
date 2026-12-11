@@ -16,6 +16,7 @@ class TrackerCategory(str, Enum):
     ANALYTICS = "analytics"
     SOCIAL = "social"
     FINGERPRINTING = "fingerprinting"
+    OTHER = "other"
 
 
 @dataclass

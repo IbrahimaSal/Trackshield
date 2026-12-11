@@ -52,6 +52,14 @@ describe('AlertsView', () => {
     expect(screen.getByText(/pixel\.facebook\.com/)).toBeInTheDocument()
   })
 
+  it('affiche le nom lisible et la catégorie du destinataire', () => {
+    const pii: PiiDetection = { ...PII_EMAIL, destinationName: 'Facebook Pixel', destinationCategory: 'social' }
+    useAlertsStore.setState({ alerts: [{ id: '1', pii, read: false, timestamp: 1000 }], unreadCount: 1 })
+    render(<AlertsView onNavigate={mockNavigate} />)
+    expect(screen.getByText('Facebook Pixel')).toHaveAttribute('title', 'pixel.facebook.com')
+    expect(screen.getByText('Réseaux sociaux')).toBeInTheDocument()
+  })
+
   it("trie les alertes par timestamp décroissant (la plus récente en premier)", () => {
     useAlertsStore.setState({
       alerts: [

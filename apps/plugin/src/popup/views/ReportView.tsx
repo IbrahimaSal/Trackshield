@@ -69,7 +69,12 @@ export default function ReportView({ onNavigate }: ReportViewProps): JSX.Element
 
       const request: ReportRequestDto = {
         url: currentDomain ?? 'unknown',
-        trackers: trackers.map(({ domain, category, company }) => ({ domain, category, company })),
+        // L'analyseur reprend company tel quel : le rapport nomme ainsi les trackers comme le popup
+        trackers: trackers.map(({ domain, category, company, displayName }) => ({
+          domain,
+          category,
+          company: displayName ?? company,
+        })),
         piis: piis.map((p) => ({ type: p.type, masked_value: p.maskedValue, destination: p.destination })),
         cookie_count: 0,
         non_eu_destination_ratio: 0,

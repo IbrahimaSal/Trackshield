@@ -34,9 +34,12 @@ export class BadgeManager {
   update(tabId: number, data: { piis: PiiDetection[]; tracker: TrackerMatch | null }): void {
     const current = tabStates.get(tabId) ?? { trackers: [], piis: [] }
     if (data.tracker) {
-      const existing = current.trackers.find((t) => t.domain === data.tracker!.domain)
+      const index = current.trackers.findIndex((t) => t.domain === data.tracker!.domain)
+      const existing = current.trackers[index]
       if (existing) {
-        existing.requestCount++
+        // Un même domaine sert parfois à plusieurs choses : le nom reconnu l'emporte sur le domaine brut
+        const named = existing.trackerDescription ? existing : data.tracker
+        current.trackers[index] = { ...named, requestCount: existing.requestCount + 1 }
       } else {
         current.trackers.push(data.tracker)
       }

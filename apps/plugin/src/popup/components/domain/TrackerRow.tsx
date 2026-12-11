@@ -1,41 +1,26 @@
 import type { ReportTracker, TrackerMatch } from '@trackshield/shared-types'
 import { CompanyAvatar } from '../primitives/CompanyAvatar.js'
 import { Badge } from '../primitives/Badge.js'
-
-const CATEGORY_LABEL: Record<TrackerMatch['category'], string> = {
-  advertising: 'Pub',
-  analytics: 'Analytique',
-  social: 'Social',
-  fingerprinting: 'Device',
-}
-
-const CATEGORY_SEVERITY = {
-  advertising: 'warn',
-  analytics: 'info',
-  social: 'info',
-  fingerprinting: 'fingerprint',
-} as const
-
-const CATEGORY_COLOR: Record<TrackerMatch['category'], string> = {
-  advertising: '#FFB020',
-  analytics:   '#3B9EFF',
-  social:      '#FF5FA8',
-  fingerprinting: '#FF3B5C',
-}
+import { CATEGORY_COLOR, CATEGORY_SEVERITY } from '../../types/tracker-category.js'
+import { CATEGORY_LABEL } from '../../../shared/tracker-category.js'
 
 interface TrackerRowProps {
-  tracker: ReportTracker
+  /** Le rapport de l'analyseur ne renvoie pas displayName : on retombe alors sur company */
+  tracker: ReportTracker & Pick<TrackerMatch, 'displayName'>
 }
 
 export function TrackerRow({ tracker }: TrackerRowProps): JSX.Element {
+  const name = tracker.displayName ?? tracker.company
   return (
     <div className="flex items-center gap-2.5 py-1.5 border-b border-border last:border-0">
-      <CompanyAvatar initials={tracker.company.slice(0, 1).toUpperCase()} color={CATEGORY_COLOR[tracker.category]} />
+      <CompanyAvatar initials={name.slice(0, 1).toUpperCase()} color={CATEGORY_COLOR[tracker.category]} />
       <div className="flex-1 min-w-0">
-        <div className="text-xs font-medium truncate">{tracker.company}</div>
-        <div className="text-[10px] text-white/40 truncate">{tracker.domain}</div>
+        <div className="text-xs font-medium truncate" title={tracker.domain}>{name}</div>
+        {name !== tracker.domain && (
+          <div className="text-[10px] text-white/40 truncate">{tracker.domain}</div>
+        )}
       </div>
-      <Badge severity={CATEGORY_SEVERITY[tracker.category]}>
+      <Badge severity={CATEGORY_SEVERITY[tracker.category]} className="shrink-0 whitespace-nowrap">
         {CATEGORY_LABEL[tracker.category]}
       </Badge>
     </div>

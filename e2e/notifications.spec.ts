@@ -118,8 +118,8 @@ test('une page qui transmet un e-mail notifie une fois, sans l’e-mail en clair
   await expect.poll(countShownNotifications).toBe(1)
   const sent = await sentNotifications()
   expect(sent).toHaveLength(1)
-  expect(sent[0]!.title).toContain('adresse email')
-  expect(sent[0]!.message).toContain('localhost')
+  expect(sent[0]!.title).toBe('localhost a reçu votre adresse e-mail')
+  expect(sent[0]!.message).toBe('Autre')
   expect(JSON.stringify(sent)).not.toContain(EMAIL)
 })
 

@@ -1,9 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import type { TrackerMatch } from '@trackshield/shared-types'
+
+const listed = vi.hoisted(() => ({ tracker: null as TrackerMatch | null }))
 
 vi.mock('../src/background/tracker-matcher.js', () => ({
   TrackerMatcherService: class {
     init = async (): Promise<void> => {}
-    match = (): null => null
+    match = (): TrackerMatch | null => listed.tracker
   },
 }))
 
@@ -55,6 +58,7 @@ function settle(): Promise<void> {
 describe('Notifications', () => {
   beforeEach(async () => {
     session = {}
+    listed.tracker = null
     create.mockClear()
     await startServiceWorker()
   })
@@ -69,10 +73,49 @@ describe('Notifications', () => {
 
     expect(create).toHaveBeenCalledTimes(1)
     expect(create.mock.calls[0]![0]).toMatchObject({
-      title: expect.stringContaining('adresse email'),
-      message: expect.stringContaining('tracker.example'),
+      title: 'tracker.example a reçu votre adresse e-mail',
+      message: 'Autre',
     })
     expect(JSON.stringify(create.mock.calls)).not.toContain(EMAIL)
+  })
+
+  it('garde le nom reconnu quand le même domaine sert aussi à autre chose', async () => {
+    listed.tracker = { domain: 'twitter.com', category: 'analytics', company: 'twitter', requestCount: 1 }
+    vi.mocked(chrome.tabs.query).mockImplementation(async () => [{ id: 1, url: 'https://boutique.fr/' } as chrome.tabs.Tab])
+
+    onRequest({ tabId: 1, url: 'https://twitter.com/widgets.js' })
+    onRequest({ tabId: 1, url: 'https://twitter.com/i/adsct' })
+    await settle()
+
+    expect(chrome.storage.local.set).toHaveBeenLastCalledWith({
+      tabState: expect.objectContaining({
+        trackers: [expect.objectContaining({ displayName: 'Twitter Pixel', requestCount: 2 })],
+      }),
+    })
+  })
+
+  it('nomme un destinataire connu et donne sa catégorie', async () => {
+    sendEmailTo('pixel.facebook.com')
+    await settle()
+
+    expect(create.mock.calls[0]![0]).toMatchObject({
+      title: 'Facebook Pixel a reçu votre adresse e-mail',
+      message: 'Réseaux sociaux',
+    })
+  })
+
+  it('transmet au popup un tracker nommé d’après le référentiel', async () => {
+    listed.tracker = { domain: 'www.google-analytics.com', category: 'advertising', company: 'google-analytics', requestCount: 1 }
+    vi.mocked(chrome.tabs.query).mockImplementation(async () => [{ id: 1, url: 'https://boutique.fr/' } as chrome.tabs.Tab])
+
+    onRequest({ tabId: 1, url: 'https://www.google-analytics.com/collect' })
+    await settle()
+
+    expect(chrome.storage.local.set).toHaveBeenLastCalledWith({
+      tabState: expect.objectContaining({
+        trackers: [expect.objectContaining({ displayName: 'Google Analytics', category: 'analytics' })],
+      }),
+    })
   })
 
   it('notifie quand une donnée personnelle part dans un cookie', async () => {

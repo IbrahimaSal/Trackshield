@@ -10,7 +10,7 @@ export const SessionStorageSchema = z.object({
   score: z.number().min(0).max(100).nullable(),
   trackers: z.array(z.object({
     domain: z.string(),
-    category: z.enum(['advertising', 'analytics', 'social', 'fingerprinting']),
+    category: z.enum(['advertising', 'analytics', 'social', 'fingerprinting', 'other']),
     company: z.string(),
     requestCount: z.number(),
   })),

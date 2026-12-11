@@ -1,3 +1,5 @@
+import type { TrackerCategory } from './tracker.types.js'
+
 export type PiiType =
   | 'TEL'
   | 'EMAIL'
@@ -10,6 +12,9 @@ export interface PiiDetection {
   type: PiiType
   maskedValue: string
   destination: string
+  /** Nom commercial du destinataire, absent s'il n'est pas dans le référentiel */
+  destinationName?: string
+  destinationCategory?: TrackerCategory
   timestamp: number
   /** Niveau de certitude : 'high' = paramètre connu documenté, 'low' = regex heuristique (défaut) */
   certainty?: 'high' | 'low'

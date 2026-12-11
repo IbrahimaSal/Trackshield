@@ -4,6 +4,7 @@ import { PiiTag } from '../components/domain/PiiTag.js'
 import { MaskedValue } from '../components/primitives/MaskedValue.js'
 import { PII_SEVERITY } from '../types/pii.js'
 import { SEVERITY_COLORS } from '../types/severity.js'
+import { CATEGORY_LABEL } from '../../shared/tracker-category.js'
 
 interface AlertsViewProps {
   onNavigate: (view: View) => void
@@ -58,7 +59,14 @@ export default function AlertsView({ onNavigate }: AlertsViewProps): JSX.Element
                   <PiiTag type={alert.pii.type} />
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-white/50 truncate">{alert.pii.destination}</span>
+                  <span className="text-[10px] text-white/50 truncate" title={alert.pii.destination}>
+                    {alert.pii.destinationName ?? alert.pii.destination}
+                  </span>
+                  {alert.pii.destinationCategory && (
+                    <span className="text-[10px] text-white/40 ml-2 shrink-0">
+                      {CATEGORY_LABEL[alert.pii.destinationCategory]}
+                    </span>
+                  )}
                   <span className="text-[10px] text-white/30 ml-2 shrink-0">{formatTime(alert.timestamp)}</span>
                 </div>
               </div>

@@ -8,6 +8,8 @@ import { PiiTag } from '../components/domain/PiiTag.js'
 import { MaskedValue } from '../components/primitives/MaskedValue.js'
 import { useSessionStore } from '../stores/session.store.js'
 import { PII_SEVERITY } from '../types/pii.js'
+import { CATEGORY_COLOR, CATEGORY_SEVERITY } from '../types/tracker-category.js'
+import { CATEGORY_LABEL } from '../../shared/tracker-category.js'
 
 interface FluxViewProps {
   onNavigate: (view: View) => void
@@ -16,27 +18,6 @@ interface FluxViewProps {
 interface GroupedEntry {
   pii: PiiDetection
   count: number
-}
-
-const CATEGORY_COLOR: Record<string, string> = {
-  advertising: '#FFB020',
-  analytics: '#3B9EFF',
-  social: '#FF5FA8',
-  fingerprinting: '#FF3B5C',
-}
-
-const CATEGORY_SEVERITY = {
-  advertising: 'warn',
-  analytics: 'info',
-  social: 'info',
-  fingerprinting: 'fingerprint',
-} as const
-
-const CATEGORY_LABEL: Record<string, string> = {
-  advertising: 'Pub',
-  analytics: 'Analytique',
-  social: 'Social',
-  fingerprinting: 'Device',
 }
 
 function groupByDestination(piis: PiiDetection[]): Map<string, GroupedEntry[]> {
@@ -81,29 +62,39 @@ export default function FluxView({ onNavigate }: FluxViewProps): JSX.Element {
                   Navigation transmise à
                 </div>
                 <div style={{ marginBottom: piis.length > 0 ? 14 : 0 }}>
-                  {trackers.map((tracker, i) => (
-                    <div
-                      key={i}
-                      className="flex items-center last:border-0"
-                      style={{ gap: 10, padding: '7px 0', borderBottom: '1px solid rgba(255,255,255,.06)' }}
-                    >
-                      <CompanyAvatar
-                        initials={tracker.company.slice(0, 1).toUpperCase()}
-                        color={CATEGORY_COLOR[tracker.category] ?? '#8B90A8'}
-                      />
-                      <div className="flex-1 min-w-0">
-                        <div className="truncate" style={{ fontSize: 12, fontWeight: 500, color: '#EEF0F8' }}>
-                          {tracker.company}
+                  {trackers.map((tracker, i) => {
+                    const name = tracker.displayName ?? tracker.company
+                    return (
+                      <div
+                        key={i}
+                        className="flex items-center last:border-0"
+                        style={{ gap: 10, padding: '7px 0', borderBottom: '1px solid rgba(255,255,255,.06)' }}
+                      >
+                        <CompanyAvatar
+                          initials={name.slice(0, 1).toUpperCase()}
+                          color={CATEGORY_COLOR[tracker.category]}
+                        />
+                        <div className="flex-1 min-w-0">
+                          <div className="truncate" title={tracker.domain} style={{ fontSize: 12, fontWeight: 500, color: '#EEF0F8' }}>
+                            {name}
+                          </div>
+                          {name !== tracker.domain && (
+                            <div className="truncate" style={{ fontSize: 10, color: '#4E5368', fontFamily: "'DM Mono', monospace" }}>
+                              {tracker.domain}
+                            </div>
+                          )}
+                          {tracker.trackerDescription && (
+                            <div style={{ fontSize: 10, color: '#8B90A8', lineHeight: 1.4, marginTop: 2 }}>
+                              {tracker.trackerDescription}
+                            </div>
+                          )}
                         </div>
-                        <div className="truncate" style={{ fontSize: 10, color: '#4E5368', fontFamily: "'DM Mono', monospace" }}>
-                          {tracker.domain}
-                        </div>
+                        <Badge severity={CATEGORY_SEVERITY[tracker.category]} className="shrink-0 whitespace-nowrap">
+                          {CATEGORY_LABEL[tracker.category]}
+                        </Badge>
                       </div>
-                      <Badge severity={CATEGORY_SEVERITY[tracker.category] ?? 'info'}>
-                        {CATEGORY_LABEL[tracker.category] ?? tracker.category}
-                      </Badge>
-                    </div>
-                  ))}
+                    )
+                  })}
                 </div>
               </>
             )}
@@ -114,10 +105,19 @@ export default function FluxView({ onNavigate }: FluxViewProps): JSX.Element {
                   Données personnelles transmises
                 </div>
                 <div className="flex flex-col" style={{ gap: 12 }}>
-                  {Array.from(grouped.entries()).map(([destination, entries]) => (
+                  {Array.from(grouped.entries()).map(([destination, entries]) => {
+                    const name = entries.find(({ pii }) => pii.destinationName)?.pii.destinationName
+                    return (
                     <div key={destination}>
-                      <div className="truncate" style={{ fontSize: 10, fontWeight: 600, color: '#8B90A8', marginBottom: 6 }}>
-                        {destination}
+                      <div style={{ marginBottom: 6 }}>
+                        <div className="truncate" title={destination} style={{ fontSize: 10, fontWeight: 600, color: '#8B90A8' }}>
+                          {name ?? destination}
+                        </div>
+                        {name && (
+                          <div className="truncate" style={{ fontSize: 9, color: '#4E5368', fontFamily: "'DM Mono', monospace" }}>
+                            {destination}
+                          </div>
+                        )}
                       </div>
                       <div className="flex flex-col pl-2" style={{ gap: 4, borderLeft: '1px solid rgba(255,255,255,.06)' }}>
                         {entries.map(({ pii, count }, i) => (
@@ -143,7 +143,8 @@ export default function FluxView({ onNavigate }: FluxViewProps): JSX.Element {
                         ))}
                       </div>
                     </div>
-                  ))}
+                    )
+                  })}
                 </div>
               </>
             )}

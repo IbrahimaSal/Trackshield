@@ -38,6 +38,11 @@ describe('PiiBox — déduplication', () => {
     expect(screen.getByText(/pixel\.facebook\.com/)).toBeInTheDocument()
   })
 
+  it('nomme le destinataire connu et garde son domaine en infobulle', () => {
+    render(<PiiBox detections={[{ ...EMAIL, destinationName: 'Facebook Pixel' }]} />)
+    expect(screen.getByText(/Facebook Pixel/)).toHaveAttribute('title', 'pixel.facebook.com')
+  })
+
   it("affiche les entrées triées par nombre d'occurrences décroissant", () => {
     // EMAIL × 2, PHONE × 1 — EMAIL doit apparaître avant PHONE
     render(<PiiBox detections={[PHONE, EMAIL, { ...EMAIL }]} />)

@@ -15,6 +15,7 @@ function visitPageWithTracker(): void {
   useSessionStore.setState({
     trackers: [
       { domain: 'www.google-analytics.com', category: 'analytics', company: 'google-analytics', requestCount: 3 },
+      { domain: 'widget.trustpilot.com', category: 'other', company: 'trustpilot', requestCount: 1 },
     ],
     piis: [
       { type: 'EMAIL', maskedValue: 'je••••@example.com', destination: 'www.google-analytics.com', timestamp: 1000 },
@@ -144,6 +145,20 @@ describe('ReportView', () => {
 
     const [, init] = vi.mocked(fetch).mock.calls[0]!
     expect(JSON.parse(init?.body as string)).toEqual(contract.request)
+  })
+
+  it('envoie le nom lisible des trackers, pour que le rapport les nomme comme le popup', async () => {
+    useSessionStore.setState({
+      trackers: [
+        { domain: 'pixel.facebook.com', category: 'social', company: 'facebook', displayName: 'Facebook Pixel', requestCount: 1 },
+      ],
+    })
+    await generateReport()
+
+    const [, init] = vi.mocked(fetch).mock.calls[0]!
+    expect(JSON.parse(init?.body as string).trackers).toEqual([
+      { domain: 'pixel.facebook.com', category: 'social', company: 'Facebook Pixel' },
+    ])
   })
 
   it("affiche le nom des trackers et les valeurs masquées de la réponse", async () => {

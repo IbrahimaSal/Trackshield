@@ -11,7 +11,9 @@ export function PiiLine({ detection }: PiiLineProps): JSX.Element {
   return (
     <div className="flex items-center justify-between">
       <MaskedValue value={detection.maskedValue} severity={severity} />
-      <span className="text-[10px] text-white/40">→ {detection.destination}</span>
+      <span className="text-[10px] text-white/40" title={detection.destination}>
+        → {detection.destinationName ?? detection.destination}
+      </span>
     </div>
   )
 }

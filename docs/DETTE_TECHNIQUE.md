@@ -10,6 +10,7 @@
 | DT-002 | Mise à jour des listes de trackers inachevée | `ListsUpdater` jamais appelé, route `/api/tracker-lists/latest` inexistante, permission `alarms` absente | Code mort qui laisse croire que les listes se mettent à jour | Terminer ou retirer | Faible | Ouvert |
 | DT-003 | Deux fichiers `V1__init_schema.sql` différents | `flyway/sql/` et `apps/api/flyway/sql/` | Risque de modifier le mauvais | Supprimer `apps/api/flyway/` après vérification | Faible | Ouvert |
 | DT-004 | Dépendance inutilisée | `eventemitter2` dans `apps/api/package.json`, jamais importée | Dépendance à maintenir pour rien | La retirer | Faible | Ouvert |
+| DT-005 | Schéma de stockage jamais utilisé | `apps/plugin/src/storage/schemas.ts` n'est importé nulle part et recopie les types partagés | À tenir à jour à la main sans que rien ne le vérifie | Le retirer, ou l'utiliser à la lecture du stockage | Faible | Ouvert |
 
 ## À investiguer
 

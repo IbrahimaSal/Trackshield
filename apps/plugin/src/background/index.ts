@@ -4,6 +4,7 @@ import { BadgeManager } from './badge-manager.js'
 import { SyncClient } from './sync-client.js'
 import { StorageTracker } from './storage-tracker.js'
 import { NotificationManager } from './notification-manager.js'
+import { nameDestination, nameTracker } from './tracker-naming.js'
 
 const piiDetector = new PiiDetector()
 const trackerMatcher = new TrackerMatcherService()
@@ -20,7 +21,9 @@ chrome.webRequest.onBeforeSendHeaders.addListener(
   (details) => {
     if (!details.tabId || details.tabId < 0) return
     const destination = new URL(details.url).hostname
-    const cookiePiis = piiDetector.scanHeaders(details.requestHeaders ?? [], destination)
+    const cookiePiis = piiDetector
+      .scanHeaders(details.requestHeaders ?? [], destination)
+      .map((pii) => nameDestination(pii, details.url, trackerMatcher.match(details.url)?.category))
     if (cookiePiis.length > 0) {
       badgeManager.update(details.tabId, { piis: cookiePiis, tracker: null })
       void notificationManager.notify(cookiePiis)
@@ -37,7 +40,8 @@ chrome.webRequest.onBeforeRequest.addListener(
 
     const body = details.requestBody?.raw?.map(r => r.bytes ? new TextDecoder().decode(r.bytes) : '').join('')
     const piis = piiDetector.scan(details.url, body)
-    const tracker = trackerMatcher.match(details.url)
+    const match = trackerMatcher.match(details.url)
+    const tracker = match ? nameTracker(match, details.url) : null
 
     // Détection via valeurs stockées (localStorage + cookies first-party)
     const storageTracker = storageTrackers.get(details.tabId)
@@ -57,9 +61,10 @@ chrome.webRequest.onBeforeRequest.addListener(
     }
 
     if (piis.length > 0 || tracker !== null) {
-      badgeManager.update(details.tabId, { piis, tracker })
-      void notificationManager.notify(piis)
-      syncClient.enqueue({ piis, tracker, url: details.url, tabId: details.tabId })
+      const namedPiis = piis.map((pii) => nameDestination(pii, details.url, tracker?.category))
+      badgeManager.update(details.tabId, { piis: namedPiis, tracker })
+      void notificationManager.notify(namedPiis)
+      syncClient.enqueue({ piis: namedPiis, tracker, url: details.url, tabId: details.tabId })
     }
   },
   { urls: ['<all_urls>'] },

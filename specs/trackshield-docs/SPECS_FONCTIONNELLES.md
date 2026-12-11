@@ -232,7 +232,8 @@ Chaque site visité reçoit un score RGPD calculé automatiquement, exprimé en 
 **Format de l'alerte**
 
 - Titre : *"Facebook a reçu votre adresse e-mail"* (l'adresse du destinataire si l'entreprise est inconnue)
-- Corps : *"pendant votre visite sur boutique.fr"*
+- Corps : la catégorie du destinataire, puis le site visité : *"Réseaux sociaux · pendant votre visite sur boutique.fr"*
+- Catégories : Publicité, Analytics, Réseaux sociaux, Fingerprinting, Autre (destinataire non répertorié)
 - Un clic ouvre l'écran Alertes
 - Actions : "Voir le détail" / "Ignorer"
 - Disparition automatique après 6 secondes si aucune action
