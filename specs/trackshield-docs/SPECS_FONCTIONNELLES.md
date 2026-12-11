@@ -174,8 +174,19 @@ Votre numéro de téléphone a été envoyé à : facebook.com, doubleclick.net
   technique montre qu'elle désigne la personne, elle s'appelle « Numéro que ce site vous a attribué »
 - Les données sont rangées en « Collecté par ce site » et « Envoyé à d'autres entreprises ». Deux adresses d'un même
   nom de domaine font partie du même site (`play.google.com` pendant une visite sur `mail.google.com`)
+- Les données sont aussi rangées en deux familles. « Données très sensibles » : adresse e-mail, numéro de téléphone,
+  localisation. « Profilage » : identifiants publicitaires, identifiants d'analyse (`_ga`, `_gid`) et de suivi,
+  caractéristiques de l'appareil. Une donnée n'est que dans une famille. Le titre général reste « Données personnelles
+  transmises » : toutes sont personnelles au sens du RGPD
+- Le mot « fuite » ne s'emploie que pour une donnée très sensible envoyée à une autre entreprise. Envoyée au site visité,
+  elle est « collectée par ce site »
+- Le rouge est réservé aux données très sensibles. L'écran principal a un compteur par famille
+- Une donnée dont on ignore la nature (« Code gardé dans votre navigateur », « Numéro que ce site vous a attribué »)
+  figure sous « Autres codes », jamais sous « Profilage ». Cette rubrique n'a pas de compteur propre sur l'écran principal
+- Les paramètres `utm` (d'où vient la visite) ne sont pas présentés comme des données. Ils ne comptent ni à l'écran ni
+  dans la note
 - Une même donnée n'a qu'une ligne par groupe, qui résume ses destinataires (« envoyé à Google Ads et 12 autres ») ;
-  le détail les liste tous. Le compteur « données exposées » compte les lignes, pas les envois
+  le détail les liste tous. Chaque compteur compte les lignes de sa famille, pas les envois
 - Deux valeurs différentes restent deux lignes, numérotées quand elles se ressemblent une fois masquées. Le rapport
   montre les mêmes données que le popup
 - Sous le nom, une phrase dit à quoi sert la donnée. Un clic sur la ligne ouvre le détail (ce que l'entreprise
@@ -241,6 +252,11 @@ Chaque site visité reçoit un score RGPD calculé automatiquement, exprimé en 
 
 **Plafond :** dès que l'une de ces données est transmise, le score est limité à 74, donc la note à C au mieux.
 
+**Familles de données :** la distinction de 4.2 entre données très sensibles et profilage ne change pas la note : les deux plafonnent à C. Les identifiants d'analyse (`_ga`, `_gid`) ne comptent pas, à revoir avec [TS-039](../../tickets/TS-039.md).
+
+**Où la note est calculée :** dans l'extension, sans serveur. Elle s'affiche hors connexion et aucune donnée ne quitte le
+navigateur. Une règle de note qui change demande donc une nouvelle version de l'extension.
+
 ---
 
 ### 4.5 Alertes en temps réel
@@ -275,18 +291,18 @@ Chaque site visité reçoit un score RGPD calculé automatiquement, exprimé en 
 1. En-tête : URL, date, score RGPD obtenu, 4 KPIs (trackers, PII, entreprises, % hors UE)
 2. Tableau des données personnelles exposées (type, valeur masquée, destinataire, pays)
 3. Tableau des trackers détectés (nom, catégorie, nombre de requêtes)
-4. Résumé en langage naturel généré automatiquement par FastAPI
+4. Résumé en langage naturel généré automatiquement dans l'extension
 5. Recommandations contextuelles (3 niveaux : action immédiate, conseil, info)
 
-Le popup, le résumé du rapport et le fichier téléchargé annoncent le même nombre de données : celui des lignes du
-popup, où une donnée envoyée à plusieurs entreprises ne fait qu'une ligne. La note, elle, tient compte de chaque
+Le popup, le résumé du rapport et le fichier téléchargé annoncent les mêmes nombres, famille par famille : ceux des
+lignes du popup, où une donnée envoyée à plusieurs entreprises ne fait qu'une ligne. La note, elle, tient compte de chaque
 destinataire.
 
 **Exemple de résumé automatique**
 
 > *Lors de votre visite sur siteauhasard.com, votre numéro de téléphone et votre email ont été transmis à 3 entreprises situées aux États-Unis : Facebook, Google et DoubleClick. 14 trackers publicitaires ont été détectés. Score RGPD : D.*
 
-**Formats d'export** : PDF (WeasyPrint via FastAPI) · HTML autonome
+**Format d'export** : HTML autonome. L'export PDF n'est pas dans la V1.
 
 ---
 
@@ -427,6 +443,28 @@ Popup
 
 ---
 
+### US-07 : une note sans compte ni connexion
+> En tant que Marie, je veux voir la note d'un site dès l'installation, sans compte ni connexion, afin de comprendre ce qui se passe sans que mes données quittent mon navigateur.
+
+**Critères d'acceptation**
+1. La note, le rapport affiché et le rapport téléchargé fonctionnent sans aucun serveur Trackshield : aucune requête ne part vers un serveur Trackshield
+2. Pour les mêmes données, la note et la lettre sont celles que donnait le calcul sur serveur
+3. La note s'affiche en moins de 200 ms après l'ouverture du popup
+4. L'état « non calculé » dû à un serveur injoignable n'existe plus
+
+---
+
+### US-08 : distinguer la fuite du profilage
+> En tant que Marie, je veux que le popup distingue la fuite d'une donnée très sensible (mon e-mail, mon téléphone, ma position) du simple profilage publicitaire, afin de savoir ce qui m'expose vraiment et de ne pas tout lire avec la même inquiétude.
+
+**Critères d'acceptation**
+1. Une donnée n'est que dans une famille, ou sous « Autres codes » quand on ignore sa nature, et le rangement par destinataire reste inchangé dans chacune
+2. Le popup, la vue Flux et le rapport téléchargé montrent les mêmes familles et les mêmes nombres
+3. L'écran principal a un compteur par famille, et le rouge n'est utilisé que pour les données très sensibles
+4. Une page avec seulement `?utm_source=` n'affiche aucune donnée
+
+---
+
 ## 8. Critères de validation — Definition of Done
 
 ### 8.1 Critères fonctionnels
@@ -438,7 +476,7 @@ Popup
 | Affichage popup | Chrome Performance API | P95 < 200ms |
 | Badge mis à jour après chargement | Test chronométré | P95 < 500ms |
 | Score RGPD cohérent | Audit manuel (20 sites référence) | ≥ 85% cohérence |
-| Export rapport PDF | Test end-to-end | 100% des cas |
+| Export rapport HTML | Test end-to-end | 100% des cas |
 | Alerte PII après détection | Test end-to-end | < 2 secondes |
 
 ### 8.2 Critères non-fonctionnels
@@ -459,6 +497,8 @@ Popup
 | Cookie | Fichier stocké par le navigateur contenant des informations de session ou d'identité |
 | PII | Personally Identifiable Information — toute donnée permettant d'identifier une personne |
 | RGPD | Règlement Général sur la Protection des Données — réglementation européenne (2018) |
+| Donnée très sensible | Donnée qui dit qui vous êtes ou comment vous joindre : adresse e-mail, numéro de téléphone, localisation. Envoyée à une autre entreprise, c'est une fuite |
+| Profilage | Suivi d'une personne d'un site à l'autre par des identifiants publicitaires, d'analyse ou de suivi. Ces identifiants sont des données personnelles au sens du RGPD, mais ne disent pas qui vous êtes |
 | Payload | Corps d'une requête HTTP contenant les données transmises |
 | Fingerprinting | Identification d'un navigateur via ses caractéristiques uniques, sans cookie |
 | webRequest API | API Chrome permettant à une extension d'observer les requêtes réseau |

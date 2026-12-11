@@ -59,18 +59,36 @@ avec leur explication et un score RGPD (voir [FREE-002](FREE-002.md)). Hors vers
 | [BUG-018](BUG-018.md) | Une erreur de stockage coupait toutes les notifications | - | P1 | Corrigé |
 | [BUG-021](BUG-021.md) | Un site visité peut masquer une partie du rapport téléchargé | - | P2 | Corrigé |
 
-## v0.2 : alertes utiles
+## v0.2 : publication sur le Chrome Web Store
+
+L'extension s'installe depuis le store, sans compte ni serveur : la note et le rapport sont calculés dans l'extension
+([TS-032](TS-032.md)). Les bugs qui faussent la note passent avant la mise en public. Hors version : les comptes et la
+synchronisation (v1.0).
+
+| ID | Titre | Checklist | Priorité | Statut |
+|---|---|---|---|---|
+| [TS-032](TS-032.md) | Décision d'architecture : la note est calculée dans l'extension | - | P1 | À faire |
+| [TS-033](TS-033.md) | Plugin : calculer la note et le rapport dans l'extension | - | P1 | À faire |
+| [BUG-020](BUG-020.md) | Les données envoyées au site visité font baisser sa note | - | P1 | À corriger |
+| [BUG-023](BUG-023.md) | Le site visité est compté comme tracker | - | P1 | À corriger |
+| [BUG-027](BUG-027.md) | Une chaîne aléatoire est prise pour une adresse e-mail | - | P1 | À corriger |
+| [TS-038](TS-038.md) | Plugin : distinguer la fuite de données très sensibles du profilage | - | P1 | À faire |
+| [BUG-024](BUG-024.md) | Le popup présente un utm_source comme une donnée personnelle | - | P2 | À corriger |
+| [TS-035](TS-035.md) | Publication : permissions minimales et justifiées | - | P1 | À faire |
+| [TS-034](TS-034.md) | Publication : politique de confidentialité et déclarations de données | - | P1 | À faire |
+| [TS-036](TS-036.md) | Publication : fiche du Chrome Web Store | - | P1 | À faire |
+| [TS-037](TS-037.md) | Publication : compte développeur et mise en ligne | - | P1 | À faire |
+
+## v0.3 : alertes utiles
 
 La user story US-02 des spécifications. BUG-012 est traité par BUG-013 et TS-028.
 
 | ID | Titre | Checklist | Priorité | Statut |
 |---|---|---|---|---|
-| [BUG-020](BUG-020.md) | Les données envoyées au site visité font baisser sa note | - | P1 | À corriger |
 | [BUG-037](BUG-037.md) | Les données envoyées par un formulaire ne sont pas détectées | - | P1 | À corriger |
 | [TS-028](TS-028.md) | Plugin — Rendre l'écran Alertes accessible et le remplir | — | P1 | À faire |
 | [TS-029](TS-029.md) | Plugin : Dire à quoi servent les autres identifiants | - | P2 | À faire |
 | [BUG-014](BUG-014.md) | Les écrans Trackers live et Paramètres sont inaccessibles | — | P1 | À corriger |
-| [BUG-024](BUG-024.md) | Le popup présente un utm_source comme une donnée personnelle | - | P2 | À corriger |
 | [BUG-011](BUG-011.md) | La détection par formulaire n'est pas branchée | — | P2 | À corriger |
 | [BUG-036](BUG-036.md) | La localisation s'affiche « lat=•••• » | - | P2 | À corriger |
 | [TS-031](TS-031.md) | Plugin : Boutons, durée et réglages des notifications | - | P2 | À faire |
@@ -83,18 +101,17 @@ La user story US-02 des spécifications. BUG-012 est traité par BUG-013 et TS-0
 
 | ID | Titre | Checklist | Priorité | Statut |
 |---|---|---|---|---|
-| [BUG-023](BUG-023.md) | Le site visité est compté comme tracker | - | P1 | À corriger |
-| [BUG-027](BUG-027.md) | Une chaîne aléatoire est prise pour une adresse e-mail | - | P1 | À corriger |
 | [BUG-025](BUG-025.md) | Deux inscriptions simultanées avec le même e-mail donnent une erreur 500 | - | P2 | À corriger |
 | [BUG-026](BUG-026.md) | Le déploiement échouera dès que la CI sera verte sur main | - | P2 | À corriger |
 | [BUG-007](BUG-007.md) | Cookies et destinations ignorés dans le score | — | P2 | À corriger |
+| [TS-039](TS-039.md) | Cadrage : peser la fuite et le profilage dans la note | - | P2 | Cadrage requis |
 | [BUG-008](BUG-008.md) | La synchronisation n'envoie pas de jeton | — | P2 | À corriger |
 | [BUG-022](BUG-022.md) | Intercom n'est pas détecté comme tracker | - | P2 | À corriger |
 | [BUG-033](BUG-033.md) | La limite d'inscription se contourne par POST /api/users | - | P2 | À corriger |
 | [BUG-034](BUG-034.md) | Derrière un proxy, tous les utilisateurs partageraient la même limite de connexion | - | P2 | À corriger |
 | [BUG-039](BUG-039.md) | Un onglet laissé ouvert longtemps peut remplir le stockage et figer le popup | - | P2 | À corriger |
 | [BUG-040](BUG-040.md) | Un test HTTP de l'API échoue de temps en temps | - | P2 | À corriger |
-| [TS-030](TS-030.md) | Mettre l'API et l'analyseur en ligne | - | P2 | À faire |
+| [TS-030](TS-030.md) | Mettre l'API en ligne | - | P2 | À faire |
 
 ## v2.0 : détections avancées
 
