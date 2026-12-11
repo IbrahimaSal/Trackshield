@@ -16,3 +16,5 @@ __pycache__/
 .aider*
 .claude/
 CLAUDE.md
+agentic_workflow.md
+test-results/

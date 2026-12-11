@@ -14,7 +14,7 @@
 
 Ordre de traitement : **FREE-001**, puis **TS-022 → TS-026 → TS-025 → BUG-002**, puis **FREE-003**.
 Hors v0 : déploiement cloud, TS-021 (fingerprinting), TS-024 (CNAME-cloaking).
-Bugs bloquants ajoutés le 2026-12-11 : **BUG-003, BUG-004, BUG-005, BUG-006**.
+Bugs bloquants ajoutés le 2026-12-11 : **BUG-003, BUG-004, BUG-005, BUG-006, BUG-009**.
 
 ## Tickets produit
 
@@ -59,3 +59,5 @@ Bugs bloquants ajoutés le 2026-12-11 : **BUG-003, BUG-004, BUG-005, BUG-006**.
 | [BUG-006](BUG-006.md) | La CI échoue sur GitHub | Audit | P1 | À corriger | 2026-12-10 |
 | [BUG-007](BUG-007.md) | Cookies et destinations ignorés dans le score | Audit | P2 | À corriger | 2026-12-10 |
 | [BUG-008](BUG-008.md) | La synchronisation n'envoie pas de jeton | Audit | P2 | À corriger | 2026-12-10 |
+| [BUG-009](BUG-009.md) | La note reste A malgré une donnée personnelle transmise | Essai Chrome | P0 | Corrigé | 2026-12-11 |
+| [BUG-010](BUG-010.md) | Le popup charge des polices depuis Google | Test e2e | P1 | À corriger | 2026-12-11 |
