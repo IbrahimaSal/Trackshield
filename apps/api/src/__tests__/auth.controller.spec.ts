@@ -1,10 +1,12 @@
 import { ConflictException, INestApplication, ValidationPipe } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
 import { Test } from '@nestjs/testing'
+import { ThrottlerModule } from '@nestjs/throttler'
 import * as bcryptjs from 'bcryptjs'
 import request from 'supertest'
 import { AuthController } from '../auth/auth.controller.js'
 import { AuthService } from '../auth/auth.service.js'
+import { AUTH_RATE_LIMIT } from '../auth/auth-rate-limit.js'
 import { PrismaService } from '../prisma.service.js'
 import { UsersService } from '../users/users.service.js'
 
@@ -26,6 +28,7 @@ describe('AuthController (Supertest)', () => {
   beforeEach(async () => {
     createUser.mockReset()
     const moduleRef = await Test.createTestingModule({
+      imports: [ThrottlerModule.forRoot([AUTH_RATE_LIMIT])],
       controllers: [AuthController],
       providers: [
         AuthService,
@@ -96,6 +99,16 @@ describe('AuthController (Supertest)', () => {
 
       expect(response.status).toBe(401)
       expect(response.body.message).toBe('E-mail ou mot de passe incorrect')
+    })
+
+    it('bloque les essais de mot de passe à la chaîne', async () => {
+      const attempt = () => request(app.getHttpServer())
+        .post('/auth/login')
+        .send({ email: USER.email, password: 'un-autre-mot-de-passe' })
+
+      for (let i = 0; i < AUTH_RATE_LIMIT.limit; i++) expect((await attempt()).status).toBe(401)
+
+      expect((await attempt()).status).toBe(429)
     })
 
     it('répond 400 sans mot de passe', async () => {
