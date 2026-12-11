@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 from src.domain.models import PiiMatch, TrackerMatch
-from src.domain.rgpd_scorer import compute_score
+from src.domain.rgpd_scorer import compute_score, count_scored_piis
 
 
 @dataclass
@@ -70,9 +70,11 @@ def generate_report(
     cookie_count: int,
     non_eu_destination_ratio: float,
 ) -> AuditReport:
+    pii_count = count_scored_piis(pii.type for pii in piis)
+
     rgpd_score = compute_score(
         tracker_count=len(trackers),
-        pii_count=len(piis),
+        pii_count=pii_count,
         cookie_count=cookie_count,
         non_eu_destination_ratio=non_eu_destination_ratio,
     )
@@ -80,7 +82,7 @@ def generate_report(
     summary = _generate_summary(
         url=url,
         tracker_count=len(trackers),
-        pii_count=len(piis),
+        pii_count=pii_count,
         cookie_count=cookie_count,
         grade=rgpd_score.grade,
         score=rgpd_score.score,
@@ -88,7 +90,7 @@ def generate_report(
 
     recommendations = _generate_recommendations(
         tracker_count=len(trackers),
-        pii_count=len(piis),
+        pii_count=pii_count,
         cookie_count=cookie_count,
         non_eu_destination_ratio=non_eu_destination_ratio,
     )

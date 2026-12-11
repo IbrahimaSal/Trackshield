@@ -1,5 +1,7 @@
 from pydantic import BaseModel
 
+from src.domain.models import PiiType
+
 
 class AnalyzeRequest(BaseModel):
     url: str
@@ -18,7 +20,7 @@ class AnalyzeResponse(BaseModel):
 
 class ScoreRequest(BaseModel):
     tracker_count: int
-    pii_count: int
+    pii_types: list[PiiType]
     cookie_count: int
     non_eu_destination_ratio: float
 

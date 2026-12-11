@@ -741,7 +741,7 @@ class AnalyzeResponse(BaseModel):
 class ScoreRequest(BaseModel):
     session_id: str
     tracker_count: int
-    pii_count: int
+    pii_types: list[PiiType]
     cookie_score: float
     eu_percentage: float
 

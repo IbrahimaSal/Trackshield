@@ -25,6 +25,8 @@ const PAGES: Record<string, string> = {
   '/propre': '<h1>Page sans collecte</h1>',
   '/fuite': `<h1>Page qui transmet un e-mail</h1>
     <script>setTimeout(() => fetch('/collecte?email=${encodeURIComponent(EMAIL)}'), 500)</script>`,
+  '/campagne': `<h1>Page arrivée depuis une newsletter</h1>
+    <script>setTimeout(() => fetch('/soldes?utm_source=newsletter'), 500)</script>`,
   '/repetition': `<h1>Page qui transmet cinq fois le même e-mail</h1>
     <script>setTimeout(() => { for (let i = 0; i < 5; i++) fetch('/collecte?email=${encodeURIComponent(EMAIL)}&n=' + i) }, 500)</script>`,
   // La requête échoue (le serveur local ne parle pas HTTPS), mais l'extension l'a vue, une seule fois
@@ -147,6 +149,16 @@ test('un e-mail envoyé cinq fois ne compte qu’une fois : même note dans le p
 
   await expect(popup.getByText('74.0 / 100')).toBeVisible()
   await expect(popup.getByText('je••••@example.com')).toHaveCount(1)
+})
+
+test('un simple utm_source ne fait pas baisser la note, ni dans le popup ni dans le rapport', async () => {
+  const popup = await openPopupOn('/campagne', 1)
+  await expect(popup.getByText('Score RGPD : A')).toBeVisible()
+
+  await popup.getByRole('button', { name: 'Rapport', exact: true }).click()
+  await popup.getByRole('button', { name: 'Générer le rapport' }).click()
+
+  await expect(popup.getByText('100.0 / 100')).toBeVisible()
 })
 
 test('sans analyseur, le popup affiche « non calculé », jamais A', async () => {

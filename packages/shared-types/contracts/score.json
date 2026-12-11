@@ -1,0 +1,13 @@
+{
+  "request": {
+    "tracker_count": 1,
+    "pii_types": ["EMAIL"],
+    "cookie_count": 0,
+    "non_eu_destination_ratio": 0
+  },
+  "response": {
+    "grade": "C",
+    "score": 74,
+    "breakdown": { "trackers": 95, "pii": 80, "cookies": 100, "destinations": 100 }
+  }
+}

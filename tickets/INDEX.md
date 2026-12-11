@@ -11,12 +11,12 @@ avec leur explication et un score RGPD (voir [FREE-002](FREE-002.md)). Hors vers
 | ID | Titre | Checklist | Priorité | Statut |
 |---|---|---|---|---|
 | [BUG-006](BUG-006.md) | La CI échoue sur GitHub | — | P1 | À corriger |
-| [BUG-019](BUG-019.md) | La note baisse pour des détails anodins comme utm_source | - | P1 | À corriger |
 | [TS-022](TS-022.md) | Plugin — Détection cookies tiers dans headers réseau | — | P1 | À faire |
 | [TS-025](TS-025.md) | Plugin — Enrichir les détections PII avec un contexte lisible | — | P1 | À faire |
 | [BUG-002](BUG-002.md) | API — Auth controller manquant (pas de POST /auth/login) | — | P1 | À corriger |
 | [FREE-003](FREE-003.md) | Dépôt — README public, captures d'écran et licence | — | P1 | À faire |
 | [FREE-002](FREE-002.md) | Jalon v0 — clôturer les 4 tickets restants et figer un périmètre démontrable | — | P0 | À faire |
+| [BUG-019](BUG-019.md) | La note baisse pour des détails anodins comme utm_source | - | P1 | Corrigé |
 | [BUG-017](BUG-017.md) | Le popup et le rapport peuvent donner deux notes différentes | - | P1 | Corrigé |
 | [BUG-016](BUG-016.md) | Le popup garde l'ancienne note pendant le calcul de la nouvelle | - | P1 | Corrigé |
 | [BUG-010](BUG-010.md) | Le popup charge des polices depuis Google | — | P1 | Corrigé |
@@ -64,6 +64,7 @@ La user story US-02 des spécifications. BUG-012 est traité par BUG-013 et TS-0
 | [TS-028](TS-028.md) | Plugin — Rendre l'écran Alertes accessible et le remplir | — | P1 | À faire |
 | [BUG-012](BUG-012.md) | Notification : le clic ne fait rien et les titres sont mal accordés | — | P2 | À corriger |
 | [BUG-014](BUG-014.md) | Les écrans Trackers live et Paramètres sont inaccessibles | — | P1 | À corriger |
+| [BUG-024](BUG-024.md) | Le popup présente un utm_source comme une donnée personnelle | - | P2 | À corriger |
 | [BUG-011](BUG-011.md) | La détection par formulaire n'est pas branchée | — | P2 | À corriger |
 
 ## v1.0 : score et synchronisation fiables

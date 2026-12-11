@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import type { PiiType } from '@trackshield/shared-types'
 import type { View } from '../App.js'
 import { fetchScore } from '../api/score-client.js'
 import { PopupShell } from '../components/layout/PopupShell.js'
@@ -20,17 +21,20 @@ export default function PopupMain({ onNavigate }: PopupMainProps): JSX.Element {
   const hasAlerts = piis.length > 0
   const trackerCount = trackers.length
   const piiCount = uniquePiis.length
+  // Une chaîne, pour ne redemander le score que si les types détectés changent
+  const piiTypes = uniquePiis.map((pii) => pii.type).join(',')
 
   useEffect(() => {
     if (currentDomain === null) return undefined
     let cancelled = false
     // L'ancienne note ne vaut plus pour ces détections
     setScore(null)
-    void fetchScore({ trackerCount, piiCount }).then((result) => {
+    const types = piiTypes === '' ? [] : piiTypes.split(',') as PiiType[]
+    void fetchScore({ trackerCount, piiTypes: types }).then((result) => {
       if (!cancelled) setScore(result)
     })
     return () => { cancelled = true }
-  }, [currentDomain, trackerCount, piiCount, setScore])
+  }, [currentDomain, trackerCount, piiTypes, setScore])
 
   return (
     <PopupShell>

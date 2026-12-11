@@ -1,4 +1,6 @@
-from src.domain.models import RgpdScore, ScoreBreakdown
+from collections.abc import Iterable
+
+from src.domain.models import PiiType, RgpdScore, ScoreBreakdown
 
 
 WEIGHTS = {
@@ -16,8 +18,16 @@ GRADE_THRESHOLDS = [
     (0,  "F"),
 ]
 
+# Seules ces données font baisser la note : elles permettent de reconnaître ou de contacter quelqu'un.
+# Les paramètres utm, les réglages de l'appareil et la navigation ne comptent pas (specs fonctionnelles, 4.4)
+SCORED_PII_TYPES = frozenset({PiiType.EMAIL, PiiType.TEL, PiiType.LOC, PiiType.ID_PUB})
+
 # Dès qu'une donnée personnelle est transmise, la note est au mieux C (specs fonctionnelles, 4.4)
 MAX_SCORE_WITH_PII = 74.0
+
+
+def count_scored_piis(pii_types: Iterable[PiiType]) -> int:
+    return sum(1 for pii_type in pii_types if pii_type in SCORED_PII_TYPES)
 
 
 def compute_score(

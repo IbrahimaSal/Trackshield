@@ -85,6 +85,18 @@ class TestGenerateReport:
         assert report.score >= 90.0
         assert report.grade == "A"
 
+    def test_le_rapport_applique_la_meme_regle_que_le_score(self) -> None:
+        utm = PiiMatch(type=PiiType.COMPORTEMENT, masked_value="news••••", destination="boutique.fr")
+
+        report = generate_report(
+            url="boutique.fr", trackers=[], piis=[utm], cookie_count=0, non_eu_destination_ratio=0.0,
+        )
+
+        assert report.grade == "A"
+        assert "0 donnée(s) personnelle(s)" in report.summary
+        assert report.recommendations == []
+        assert report.piis == [utm]
+
     def test_le_rapport_expose_lurl_auditee(self) -> None:
         report = generate_report(
             url="https://target.com",

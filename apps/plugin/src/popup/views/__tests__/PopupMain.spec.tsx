@@ -1,6 +1,8 @@
 import { act, render, screen } from '@testing-library/react'
 import { useSessionStore } from '../../stores/session.store.js'
 import PopupMain from '../PopupMain.js'
+// Le test de l'analyseur (test_score_route.py) lit le même fichier
+import contract from '../../../../../../packages/shared-types/contracts/score.json'
 import type { TrackerMatch, PiiDetection } from '@trackshield/shared-types'
 
 const mockNavigate = vi.fn()
@@ -64,17 +66,13 @@ describe('PopupMain : score RGPD', () => {
     render(<PopupMain onNavigate={mockNavigate} />)
   }
 
-  it("affiche le score renvoyé par l'analyseur", async () => {
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({ grade: 'D', score: 42, breakdown: { trackers: 95, pii: 80, cookies: 100, destinations: 100 } }),
-    })
+  it("envoie les types de données à l'analyseur et affiche sa note, selon le contrat", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => contract.response })
     renderWithAnalyzer(fetchMock)
 
-    expect(await screen.findByText('Score RGPD : D')).toBeInTheDocument()
-    expect(fetchMock).toHaveBeenCalledWith('http://localhost:8000/score', expect.objectContaining({
-      body: JSON.stringify({ tracker_count: 1, pii_count: 1, cookie_count: 0, non_eu_destination_ratio: 0 }),
-    }))
+    expect(await screen.findByText(`Score RGPD : ${contract.response.grade}`)).toBeInTheDocument()
+    expect(fetchMock.mock.calls[0]![0]).toBe('http://localhost:8000/score')
+    expect(JSON.parse(fetchMock.mock.calls[0]![1].body as string)).toEqual(contract.request)
   })
 
   const GRADE_D = {
