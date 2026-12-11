@@ -24,6 +24,8 @@ Bugs bloquants ajoutés le 2026-12-11 : **BUG-003, BUG-004, BUG-005, BUG-006, BU
 | [TS-026](TS-026.md) | Plugin — Afficher les trackers avec un nom lisible, une catégorie et une description | Plugin / Vues + Background | — | P0 — CRITIQUE | À faire |
 | [TS-022](TS-022.md) | Plugin — Détection cookies tiers dans headers réseau | Plugin / Background | — | P1 | À faire |
 | [TS-025](TS-025.md) | Plugin — Enrichir les détections PII avec un contexte lisible | Plugin / Background | — | P1 | À faire |
+| [TS-027](TS-027.md) | Plugin — Ranger les données du popup selon le destinataire | Plugin / Vues | — | P1 | À faire |
+| [TS-028](TS-028.md) | Plugin — Rendre l'écran Alertes accessible et le remplir | Plugin / Vues + Background | — | P1 | À faire |
 | [TS-021](TS-021.md) | Cadrage — Détection de fingerprinting navigateur | Plugin / Background | — | P2 | Cadrage requis |
 | [TS-024](TS-024.md) | Cadrage — Détection des trackers CNAME-cloakés | Plugin / Background | — | P2 | Cadrage requis |
 | [TS-001](TS-001.md) | API NestJS — PrismaService (connexion PostgreSQL) | API NestJS | 8.6 | P0 | Fait |
@@ -63,3 +65,5 @@ Bugs bloquants ajoutés le 2026-12-11 : **BUG-003, BUG-004, BUG-005, BUG-006, BU
 | [BUG-010](BUG-010.md) | Le popup charge des polices depuis Google | Test e2e | P1 | À corriger | 2026-12-11 |
 | [BUG-011](BUG-011.md) | La détection par formulaire n'est pas branchée | BUG-005 | P2 | À corriger | 2026-12-11 |
 | [BUG-012](BUG-012.md) | Notification : le clic ne fait rien et les titres sont mal accordés | BUG-005 | P2 | À corriger | 2026-12-11 |
+| [BUG-013](BUG-013.md) | Les notifications ne respectent pas la règle d'alerte | Cadrage US-02 | P1 | À corriger | 2026-12-11 |
+| [BUG-014](BUG-014.md) | Les écrans Trackers live et Paramètres sont inaccessibles | Cadrage US-02 | P1 | À corriger | 2026-12-11 |

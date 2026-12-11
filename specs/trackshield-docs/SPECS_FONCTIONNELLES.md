@@ -72,6 +72,24 @@ Exemple concret : l'utilisateur saisit son numéro de téléphone sur `siteauhas
 - Modèle ML de classification (V2)
 - Mode multi-utilisateurs / entreprise
 
+### 2.3 Objectif V2 : élargir les alertes
+
+Données qui ne déclenchent pas d'alerte en V1, à reprendre ensuite.
+
+| Donnée | Condition pour l'ajouter |
+|---|---|
+| Mot de passe | Jamais affiché, même en partie |
+| Carte bancaire et IBAN | Jamais affichés, même en partie |
+| Jeton de connexion | Seulement s'il est reconnaissable avec certitude (format JWT, nom explicite comme `access_token`), jamais affiché. Attention aux fausses alertes avec les services de connexion externes |
+| Nom, adresse postale, date de naissance | Savoir les reconnaître sans beaucoup d'erreurs |
+| Santé, religion, opinions politiques | Savoir les reconnaître de façon fiable |
+
+Alertes reportées également :
+
+- envoi de données vers un pays hors Union Européenne ;
+- détection d'un tracker de fingerprinting ;
+- score RGPD inférieur à D.
+
 ---
 
 ## 3. Profil utilisateur
@@ -205,22 +223,22 @@ Chaque site visité reçoit un score RGPD calculé automatiquement, exprimé en 
 
 **Déclencheurs**
 
-- Détection d'un numéro de téléphone ou email dans une requête sortante → alerte **critique** (rouge)
-- Envoi de données vers un pays hors Union Européenne → alerte **avertissement** (orange)
-- Détection d'un tracker de fingerprinting → alerte **info** (rose)
-- Score RGPD inférieur à D → alerte **critique** (rouge)
+- Adresse e-mail, numéro de téléphone ou localisation envoyé à une autre entreprise que le site visité → alerte **critique** (rouge)
+- Pas d'alerte quand la donnée va au site visité (ses sous-domaines compris)
+- Pas d'alerte pour les autres types de données : ils restent visibles dans le popup
 
 **Format de l'alerte**
 
-- Titre court : *"Votre email vient d'être partagé"*
-- Corps : *"Envoyé à facebook.com — cliquez pour en savoir plus"*
+- Titre : *"Facebook a reçu votre adresse e-mail"* (l'adresse du destinataire si l'entreprise est inconnue)
+- Corps : *"pendant votre visite sur boutique.fr"*
+- Un clic ouvre l'écran Alertes
 - Actions : "Voir le détail" / "Ignorer"
 - Disparition automatique après 6 secondes si aucune action
 - Paramétrable par catégorie dans les paramètres
 
 **Fréquence**
 
-- Une même donnée envoyée à un même destinataire n'est notifiée qu'une fois, jusqu'à la fermeture du navigateur
+- Une même donnée envoyée à une même entreprise (à défaut, à un même destinataire) n'est notifiée qu'une fois, jusqu'à la fermeture du navigateur
 - Deux données sont considérées identiques si elles ont le même type et la même valeur masquée
 
 ---
@@ -282,7 +300,7 @@ Par défaut, **toutes les données restent locales** dans `chrome.storage.local`
 | 01 | Badge + Popup principal | Clic sur l'icône dans Chrome |
 | 02 | Trackers live | Menu latéral |
 | 03 | Carte des flux | Menu latéral |
-| 04 | Alertes | Menu latéral |
+| 04 | Alertes | Bouton du popup ou clic sur une notification |
 | 05 | Rapport d'audit | Menu latéral |
 | 06 | Paramètres | Menu latéral |
 
@@ -315,12 +333,23 @@ Par défaut, **toutes les données restent locales** dans `chrome.storage.local`
 ---
 
 ### US-02 — Alerte PII
-> En tant qu'utilisateur, je veux être alerté immédiatement si mon numéro de téléphone ou mon email est envoyé à un tiers, afin de savoir si mes données personnelles sont partagées à mon insu.
+> En tant que Marie, je veux être prévenue quand mon e-mail, mon numéro de téléphone ou ma localisation part vers une autre entreprise que le site que je visite, afin de savoir ce qui est partagé sans que je le voie.
 
 **Critères d'acceptation**
-- L'alerte apparaît dans les 2 secondes après la détection
-- Elle indique clairement quel type de donnée et quel destinataire
-- Je peux accéder au détail complet en un clic
+
+Notification
+1. Elle apparaît dans les 2 secondes quand l'une de ces trois données part vers une autre entreprise
+2. Elle dit qui a reçu quoi, et sur quel site ; si l'entreprise est inconnue, elle affiche l'adresse du destinataire
+3. Rien ne s'affiche quand la donnée va au site visité, ni pour les autres types de données
+4. La même donnée vers la même entreprise ne notifie qu'une fois, jusqu'à la fermeture du navigateur
+
+Popup
+5. Les données sont rangées en deux groupes : « Envoyé à d'autres entreprises » et « Reçu par [le site visité] »
+6. Les valeurs sont toujours masquées
+
+Écran Alertes
+7. Il s'ouvre par un bouton du popup ou par un clic sur la notification
+8. Il liste les notifications depuis l'ouverture du navigateur, avec l'heure, la plus récente en premier
 
 ---
 
@@ -342,7 +371,7 @@ Par défaut, **toutes les données restent locales** dans `chrome.storage.local`
 2. Il clique sur "Envoyer"
 3. Le plugin détecte le pattern téléphonique dans la requête POST sortante
 4. Il identifie que la requête est redirigée vers `pixel.facebook.com`
-5. Une alerte apparaît : *"Votre numéro de téléphone vient d'être envoyé à Facebook"*
+5. Une alerte apparaît : *"Facebook a reçu votre numéro de téléphone"*
 6. Le badge passe en rouge avec le score F
 7. L'historique enregistre : `+336••••5678 → pixel.facebook.com — 14:32:07`
 
