@@ -16,6 +16,9 @@ GRADE_THRESHOLDS = [
     (0,  "F"),
 ]
 
+# Dès qu'une donnée personnelle est transmise, la note est au mieux C (specs fonctionnelles, 4.4)
+MAX_SCORE_WITH_PII = 74.0
+
 
 def compute_score(
     tracker_count: int,
@@ -34,6 +37,9 @@ def compute_score(
         + cookie_score * WEIGHTS["cookies"]
         + destination_score * WEIGHTS["destinations"]
     )
+
+    if pii_count > 0:
+        total = min(total, MAX_SCORE_WITH_PII)
 
     grade = next(g for threshold, g in GRADE_THRESHOLDS if total >= threshold)
 

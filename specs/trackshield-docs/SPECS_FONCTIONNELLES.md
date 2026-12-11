@@ -197,6 +197,8 @@ Chaque site visité reçoit un score RGPD calculé automatiquement, exprimé en 
 | D | ≥ 35 | Collectes significatives | Rouge `#FF3B5C` |
 | F | < 35 | Collectes massives ou non conformes | Rouge foncé |
 
+**Plafond :** dès qu'une donnée personnelle est transmise, le score est limité à 74, donc la note à C au mieux.
+
 ---
 
 ### 4.5 Alertes en temps réel
