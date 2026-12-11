@@ -92,6 +92,7 @@ La user story US-02 des spécifications. BUG-012 est traité par BUG-013 et TS-0
 | [BUG-033](BUG-033.md) | La limite d'inscription se contourne par POST /api/users | - | P2 | À corriger |
 | [BUG-034](BUG-034.md) | Derrière un proxy, tous les utilisateurs partageraient la même limite de connexion | - | P2 | À corriger |
 | [BUG-039](BUG-039.md) | Un onglet laissé ouvert longtemps peut remplir le stockage et figer le popup | - | P2 | À corriger |
+| [BUG-040](BUG-040.md) | Un test HTTP de l'API échoue de temps en temps | - | P2 | À corriger |
 | [TS-030](TS-030.md) | Mettre l'API et l'analyseur en ligne | - | P2 | À faire |
 
 ## v2.0 : détections avancées
